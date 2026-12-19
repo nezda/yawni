@@ -624,7 +624,7 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
   @Override
   public List<SemanticRelation> getSemanticRelations(final RelationType type) {
     return restrictRelations(type).stream().
-        filter(Relation::isLexical).map(SemanticRelation.class::cast).
+        filter(Relation::isSemantic).map(SemanticRelation.class::cast).
         collect(toImmutableList());
   }
 

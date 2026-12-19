@@ -417,6 +417,11 @@ public class RelationTest {
         assertThat(relation.isSemantic()).isTrue();
         assertThat(relation.getType().isSemantic()).isTrue(); // msg: "! isSemantic(): "+relation
       }
+      for (final WordSense sense : synset) {
+        for (final SemanticRelation relation : sense.getSemanticRelations()) {
+          assertThat(relation.isSemantic()).isTrue();
+        }
+      }
     }
   }
 
