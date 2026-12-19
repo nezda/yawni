@@ -113,6 +113,12 @@ public class WordNetInterfaceTest {
     WN.lookupWord("tank", POS.ALL);
   }
 
+  /** SAT_ADJ has no Bloom filter or data file; expect IAE, not an NPE from the filter lookup. */
+  @Test(expected=IllegalArgumentException.class)
+  public void test_lookupWordSatAdj() {
+    WN.lookupWord("able", POS.SAT_ADJ);
+  }
+
   /**
    * Look for warning issues with lookupSynsets()
    */

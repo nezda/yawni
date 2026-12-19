@@ -457,17 +457,14 @@ public final class WordNet implements WordNetInterface {
   }
 
   private boolean maybeDefined(final CharSequence lemma, final POS pos) {
-    if (INDEX_DATA_FILTERS.isEmpty()) {
-      return true;
-    }
-    return INDEX_DATA_FILTERS.get(pos).contains(lemma);
+    // no filter (e.g., SAT_ADJ, or filters not on classpath) means "maybe"
+    final BloomFilter<CharSequence> filter = INDEX_DATA_FILTERS.get(pos);
+    return filter == null || filter.contains(lemma);
   }
 
   private boolean maybeException(final CharSequence lemma, final POS pos) {
-    if (EXCEPTIONS_FILTERS.isEmpty()) {
-      return true;
-    }
-    return EXCEPTIONS_FILTERS.get(pos).contains(lemma);
+    final BloomFilter<CharSequence> filter = EXCEPTIONS_FILTERS.get(pos);
+    return filter == null || filter.contains(lemma);
   }
 
   private static final Object NULL_INDEX_WORD = new Object();
