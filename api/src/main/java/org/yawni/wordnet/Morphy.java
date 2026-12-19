@@ -240,24 +240,25 @@ class Morphy {
       }
     }
 
-    Word word = null;
+    Word word;
 
     int prep;
     if (! phase1Done &&
         pos == POS.VERB && wordCount > 1 &&
         (prep = hasprep(str, wordCount)) != 0) {
-      // assume we have a verb followed by a preposition
-      svprep = prep;
       final String tmp1 = morphprep(str);
       if (tmp1 != null) {
         if (log.isDebugEnabled()) {
           log.debug("origstr: "+origstr+" tmp1: "+tmp1);
         }
+        // assume we have a verb followed by a preposition
+        svprep = prep;
         toReturn.add(underScoreToSpace(tmp1));
+        phase1Done = true;
       }
-      phase1Done = true;
-      //FIXME "if verb has a preposition, then no more morphs"
-    } else if (! phase1Done) {
+    }
+    // not a verb+preposition phrase, or morphprep() found nothing (e.g., "let the cats out of the bag")
+    if (! phase1Done) {
       final int origWordCount;
       svcnt = origWordCount = wordCount = countWords(str, '-');
       if (log.isDebugEnabled()) {
@@ -535,10 +536,10 @@ class Morphy {
     if (log.isDebugEnabled()) {
       log.debug("s: "+s+" wdcnt: "+wdcnt);
     }
+    int startIdx = s.indexOf('_');
+    assert startIdx >= 0;
+    startIdx++; // bump past '_'
     for (int wdnum = 2; wdnum <= wdcnt; ++wdnum) {
-      int startIdx = s.indexOf('_');
-      assert startIdx >= 0;
-      startIdx++; // bump past '_'
       for (final String prep : PREPOSITIONS) {
         // if matches a known preposition on a word boundary
         if (s.regionMatches(startIdx, prep, 0, prep.length()) &&
@@ -551,6 +552,11 @@ class Morphy {
           return wdnum;
         }
       }
+      startIdx = s.indexOf('_', startIdx);
+      if (startIdx < 0) {
+        break;
+      }
+      startIdx++;
     }
     log.debug("s {} contains no prep", s);
     return 0;

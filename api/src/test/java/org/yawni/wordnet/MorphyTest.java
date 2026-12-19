@@ -270,6 +270,13 @@ public class MorphyTest {
   }
 
   @Test
+  public void testPrepositionAfterSecondWord() {
+    // hasprep() must look past the 2nd word to find "on"
+    assertThat(stem("laying eyes on", POS.VERB)).containsOnly("lay eyes on");
+    assertThat(stem("laid eyes on", POS.VERB)).containsOnly("lay eyes on");
+  }
+
+  @Test
   public void testGetExceptions() {
     final WordNet wordNet = (WordNet) MorphyTest.WN;
     String lemma;
