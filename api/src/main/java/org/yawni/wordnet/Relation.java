@@ -249,7 +249,7 @@ public abstract class Relation implements Comparable<Relation> {
         .compare(this.sourceOffset, that.sourceOffset)
         .compare(this.sourceRelationIndex, that.sourceRelationIndex)
         .compare(this.sourceIndex, that.sourceIndex)
-        .compare(this.relationTypeOrdinal, that.sourceRelationIndex)
+        .compare(this.relationTypeOrdinal, that.relationTypeOrdinal)
         .result();
   }
 }
