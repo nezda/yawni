@@ -397,6 +397,14 @@ public class RelationTest {
 //          assertThat(relation.getTarget()).isInstanceOf(Synset.class);
         }
       }
+      for (final LexicalRelation relation : synset.getLexicalRelations()) {
+        assertThat(relation.isLexical()).isTrue();
+      }
+      for (final WordSense sense : synset) {
+        for (final LexicalRelation relation : sense.getLexicalRelations()) {
+          assertThat(relation.isLexical()).isTrue();
+        }
+      }
     }
     //System.err.printf("foundLexicalRelations.size(): %d expectedLexicalRelations.size(): %d\n",
     //  foundLexicalRelations.size(), expectedLexicalRelations.size());

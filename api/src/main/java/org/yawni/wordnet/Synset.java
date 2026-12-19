@@ -502,13 +502,16 @@ public final class Synset implements RelationArgument, Comparable<Synset>, Itera
 
   @Override
   public List<Relation> getRelations(final RelationType soughtType) {
+    if (soughtType == null) {
+      return getRelations();
+    }
     // regardless of includeAuxiliaryTypes
     // - type == MERONYM should auxiliary type variants
     // - type == HOLONYM should auxiliary type variants
     // - type == DOMAIN should auxiliary type variants
     // - type == DOMAIN_MEMBER should auxiliary type variants
     // really, includeAuxiliaryTypes should only mean include instances
-    final boolean includeInstances = true;
+//    final boolean includeInstances = true;
     List<Relation> list = null;
     //TODO
     // if superTypes exist, search them
