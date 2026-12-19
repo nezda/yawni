@@ -1,4 +1,4 @@
-[![Build Status](https://github.com/nezda/yawni/workflows/Java%20CI/badge.svg?branch=main)](https://github.com/nezda/yawni/actions)
+[![Build Status](https://github.com/nezda/yawni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nezda/yawni/actions/workflows/ci.yml)
 
 ## Introduction / Why Yawni and Why WordNet ?
 <img alt="Yawning!" align="right" src=".assets/yawni-logo.png">
