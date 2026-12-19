@@ -441,7 +441,7 @@ public class Utils {
     List<Synset> path = shortestPath(synset1, synset2);
     return path.isEmpty()
         ? Integer.MAX_VALUE
-        : path.size() - 1;
+        : path.size();
   }
 
   private static final Supplier<Set<Synset>> ROOT_CACHE =

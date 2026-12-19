@@ -442,7 +442,17 @@ public class RelationTest {
     assertThat(RelationType.INSTANCE_HYPERNYM.appliesTo(POS.VERB)).isFalse();
   }
 
-  @Ignore // not working yet - cycles?
+  @Test
+  public void testDistance() {
+    final Synset tiger = WN.lookupWord("tiger", POS.NOUN).getSense(1).getSynset();
+    final Synset parent = tiger.getSemanticRelationTargets(RelationType.HYPERNYM).findFirst().get();
+    final Synset grandparent = parent.getSemanticRelationTargets(RelationType.HYPERNYM).findFirst().get();
+    assertThat(Utils.distance(tiger, tiger)).isEqualTo(0);
+    assertThat(Utils.distance(tiger, parent)).isEqualTo(1);
+    assertThat(Utils.distance(tiger, grandparent)).isEqualTo(2);
+  }
+
+  @Ignore
   @Test
   public void shortestPaths() {
     final Stopwatch stopwatch = Stopwatch.createStarted();
@@ -451,16 +461,16 @@ public class RelationTest {
     final int actualTigerDepth = Utils.depth(tiger);
     final int actualKingDepth = Utils.depth(king);
     final Synset expectedLcs = WN.getSynsetAt(POS.NOUN, 7846).orElse(null);
-    System.err.println("tiger: "+tiger+" depth: "+Utils.depth(tiger)); // depth: 3
-    System.err.println("king: "+king+" depth: "+Utils.depth(king)); // depth: 5
+    System.err.println("tiger: "+tiger+" depth: "+Utils.depth(tiger)); // depth: 4
+    System.err.println("king: "+king+" depth: "+Utils.depth(king)); // depth: 6
     stopwatch.stop();
     System.err.println("lookups took: "+stopwatch);
     stopwatch.reset().start();
     final Synset actualLcs = Utils.getLeastCommonSubsumer(tiger, king);
-    assertThat(actualTigerDepth).isEqualTo(3);
-    assertThat(actualKingDepth).isEqualTo(5);
+    assertThat(actualTigerDepth).isEqualTo(4);
+    assertThat(actualKingDepth).isEqualTo(6);
     assertThat(actualLcs.equals(expectedLcs))
-        .as("actualLcs: "+actualLcs+" expectedLcs: "+expectedLcs).isFalse();
+        .as("actualLcs: "+actualLcs+" expectedLcs: "+expectedLcs).isTrue();
     System.err.println("getLeastCommonSubsumer took: "+stopwatch);
   }
 }
