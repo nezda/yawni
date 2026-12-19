@@ -359,6 +359,14 @@ public class WordNetInterfaceTest {
       for (final WordSense wordSense : result) {
         assertThat(wordSense.getSynset().getOffset()).isEqualTo(offset);
       }
+
+      // 9-digit POS + offset query, as supported by synsets()
+      query = "?offset=1" + String.format("%08d", offset);
+      result = WN.wordSenses(query);
+      assertThat(isEmpty(result)).isFalse();
+      for (final WordSense wordSense : result) {
+        assertThat(wordSense.getSynset().getOffset()).isEqualTo(offset);
+      }
     }
   }
 

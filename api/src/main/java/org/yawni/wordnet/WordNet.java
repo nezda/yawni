@@ -650,6 +650,10 @@ public final class WordNet implements WordNetInterface {
   @Override
   public Iterable<WordSense> wordSenses(final String query) {
     final EnumMap<Command, String> cmdToValue = Command.getCmdToValue(query);
+    if (cmdToValue.containsKey(Command.OFFSET)) {
+      // hack: if 9 digit offset in cmdToValue, inserts implied Command.POS
+      Command.OFFSET.act(cmdToValue, this);
+    }
     if (cmdToValue.size() == 1) {
       if (cmdToValue.containsKey(Command.POS)) {
         final POS pos = POS.valueOf(cmdToValue.get(Command.POS));
