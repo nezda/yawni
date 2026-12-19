@@ -80,5 +80,7 @@ public class SynsetTest {
     assertThat(findable.map(Synset::getOffset)).isEqualTo(Optional.of(7846));
     final Optional<Synset> notFindable = WN.getSynsetAt(POS.NOUN, 7841);
     assertThat(notFindable).isEqualTo(Optional.empty());
+    assertThat(WN.getSynsetAt(POS.NOUN, Integer.MAX_VALUE)).isEqualTo(Optional.empty()); // past EOF
+    assertThat(WN.getSynsetAt(POS.NOUN, -1)).isEqualTo(Optional.empty());
   }
 }

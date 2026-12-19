@@ -389,8 +389,13 @@ public final class WordNet implements WordNetInterface {
     } else {
       getSynsetAtCacheMiss++;
       cacheDebug(synsetCache);
+      // negative offsets and offsets past EOF have no line
+      final String line = offset < 0 ? null : getSynsetLineAt(pos, offset);
+      if (line == null) {
+        return Optional.empty();
+      }
       try {
-        synset = new Synset(getSynsetLineAt(pos, offset), this);
+        synset = new Synset(line, this);
         synsetCache.put(cacheKey, synset);
       } catch (IllegalArgumentException iae) {
         synset = null;
