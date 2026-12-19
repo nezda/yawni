@@ -61,7 +61,7 @@ There are a lot of Java interfaces to WordNet already.
 Here are 8 of the Java APIs, along with their URL and software license.
 - Dr. Dan Bikel / Stanford NLP WordNet <https://nlp.stanford.edu/nlp/javadoc/wn/doc/> ; [“Academic User”](https://nlp.stanford.edu/nlp/javadoc/wn/LICENSE)
 - JAWS (Java API for WordNet Searching) <https://github.com/jaytaylor/jaws>; BSD-2-Clause License
-- Jawbone ; <https://sites.google.com/site/mfwallace/jawbone>; MIT license
+- Jawbone ; <https://github.com/argonium/jawbone>; MIT license
 - JWI (MIT Java Wordnet Interface) ; <https://projects.csail.mit.edu/jwi/>; non-commercial license
 - Java WordNet Interface (javawn) <https://sourceforge.net/projects/javawn/>; GPL 2.0
 - WordNet JNI Java Native Support (WNJN) ; <http://wnjn.sourceforge.net/> ; GPL 2.0
