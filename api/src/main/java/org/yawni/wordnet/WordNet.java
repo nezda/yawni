@@ -20,6 +20,7 @@ import com.google.common.base.Function;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import static com.google.common.collect.Iterables.transform;
 import static com.google.common.collect.Iterables.concat;
 import com.google.common.collect.Maps;
@@ -28,7 +29,6 @@ import com.google.common.io.Closeables;
 import java.io.BufferedInputStream;
 import org.yawni.util.cache.Cache;
 import static org.yawni.util.MergedIterable.merge;
-import static org.yawni.util.Utils.uniq;
 import org.yawni.util.CharSequences;
 import org.yawni.util.LightImmutableList;
 
@@ -40,13 +40,14 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.net.URL;
 import java.net.URLConnection;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.yawni.util.EnumAliases;
@@ -507,7 +508,8 @@ public final class WordNet implements WordNetInterface {
   @Override
   public List<String> lookupBaseForms(final String someString, final POS pos) {
     if (pos == POS.ALL) {
-      return LightImmutableList.copyOf(uniq(merge(
+      // base forms can repeat across POS; keep first-seen (POS, then Morphy priority) order
+      return LightImmutableList.copyOf(ImmutableSet.copyOf(concat(
         lookupBaseForms(someString, POS.NOUN),
         lookupBaseForms(someString, POS.VERB),
         lookupBaseForms(someString, POS.ADJ),
@@ -520,11 +522,11 @@ public final class WordNet implements WordNetInterface {
   @Override
   public List<Synset> lookupSynsets(final String someString, final POS pos) {
     if (pos == POS.ALL) {
-      return LightImmutableList.copyOf(uniq(merge(
+      return LightImmutableList.copyOf(concat(
         lookupSynsets(someString, POS.NOUN),
         lookupSynsets(someString, POS.VERB),
         lookupSynsets(someString, POS.ADJ),
-        lookupSynsets(someString, POS.ADV))));
+        lookupSynsets(someString, POS.ADV)));
     } else {
       return doLookupSynsets(someString, pos);
     }
@@ -539,16 +541,14 @@ public final class WordNet implements WordNetInterface {
     // 0. if we have morphs, we will usually have syns
     // 1. get all the Words (usually 1, except for exceptional forms (e.g., 'geese'))
     // 2. merge all their Synsets
-    final ArrayList<Synset> syns = new ArrayList<>();
-    int morphNum = -1;
+    // a Set: several morphs (e.g., "aa", "AA") can resolve to the same Word
+    final Set<Synset> syns = new LinkedHashSet<>();
     for (final String lemma : morphs) {
-      morphNum++;
       final Word word = this.lookupWord(lemma, pos);
       if (word == null) {
         // some morphstr() values will not be defined words (lemmas).
         continue;
       }
-      syns.ensureCapacity(syns.size() + word.getSynsets().size());
       syns.addAll(word.getSynsets());
     }
     // sometimes all morphstr() values will be generated and undefined for this POS
@@ -557,18 +557,17 @@ public final class WordNet implements WordNetInterface {
       //log.log(Level.WARNING, "no syns for \""+someString+"\" morphs: "+morphs+" "+pos);
       return LightImmutableList.of();
     }
-    // TODO dedup this ?
     return LightImmutableList.copyOf(syns);
   }
 
   @Override
   public List<WordSense> lookupWordSenses(final String someString, final POS pos) {
     if (pos == POS.ALL) {
-      return LightImmutableList.copyOf(uniq(merge(
+      return LightImmutableList.copyOf(concat(
         lookupWordSenses(someString, POS.NOUN),
         lookupWordSenses(someString, POS.VERB),
         lookupWordSenses(someString, POS.ADJ),
-        lookupWordSenses(someString, POS.ADV))));
+        lookupWordSenses(someString, POS.ADV)));
     } else {
       return doLookupWordSenses(someString, pos);
     }
@@ -584,16 +583,13 @@ public final class WordNet implements WordNetInterface {
     // 0. if we have morphs, we will usually have syns
     // 1. get all the Words (usually 1, except for exceptional forms (e.g., 'geese'))
     // 2. merge all their Synsets
-    final ArrayList<WordSense> wordSenses = new ArrayList<>();
-    int morphNum = -1;
+    final Set<WordSense> wordSenses = new LinkedHashSet<>();
     for (final String lemma : morphs) {
-      morphNum++;
       final Word word = this.lookupWord(lemma, pos);
       if (word == null) {
         // some morphstr() values will not be defined words (lemmas).
         continue;
       }
-      wordSenses.ensureCapacity(wordSenses.size() + word.getSynsets().size());
       wordSenses.addAll(word.getWordSenses());
     }
     // sometimes all morphstr() values will be generated and undefined for this POS
@@ -602,7 +598,6 @@ public final class WordNet implements WordNetInterface {
       //log.log(Level.WARNING, "no syns for \""+someString+"\" morphs: "+morphs+" "+pos);
       return LightImmutableList.of();
     }
-    // TODO dedup this ?
     return LightImmutableList.copyOf(wordSenses);
   }
 

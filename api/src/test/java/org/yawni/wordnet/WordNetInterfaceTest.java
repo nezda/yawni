@@ -95,6 +95,11 @@ public class WordNetInterfaceTest {
     results = WN.lookupBaseForms(query, POS.ALL);
 //    System.err.println("query: "+query+" results: "+results);
     assertThat(results).containsExactly("WA", "be", "was");
+    // base forms shared by several POS appear once, in first-seen order
+    results = WN.lookupBaseForms("saw", POS.ALL);
+    assertThat(results).containsExactly("saw", "see");
+    results = WN.lookupBaseForms("bases", POS.ALL);
+    assertThat(results).containsExactly("basis", "base", "bases");
   }
 
   /**

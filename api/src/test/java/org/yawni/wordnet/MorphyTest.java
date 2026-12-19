@@ -314,6 +314,10 @@ public class MorphyTest {
     int nonCaseIssues = 0;
     for (final POS pos : POS.CATS) {
       for (final Word word : WN.words(pos)) {
+        final String lowercased = word.getLowercasedLemma();
+        assertTrue("lookupBaseForms: "+lowercased, areUnique(WN.lookupBaseForms(lowercased, POS.ALL)));
+        assertTrue("lookupSynsets: "+lowercased, areUnique(WN.lookupSynsets(lowercased, POS.ALL)));
+        assertTrue("lookupWordSenses: "+lowercased, areUnique(WN.lookupWordSenses(lowercased, POS.ALL)));
         for (final WordSense wordSense : word.getWordSenses()) {
           final String lemma = wordSense.getLemma();
           final List<String> restems = stem(lemma, pos);
