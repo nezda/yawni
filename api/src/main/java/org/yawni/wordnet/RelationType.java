@@ -520,7 +520,7 @@ public enum RelationType {
    * Some {@code RelationType}s only apply to certain {@link POS}.
    */
   public boolean appliesTo(final POS pos) {
-    return (flags & POS_MASK[pos.ordinal()]) != 0;
+    return (flags & POS_MASK[pos.getWordNetCode() - 1]) != 0;
   }
 
   boolean isLexical() {

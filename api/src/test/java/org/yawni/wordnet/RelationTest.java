@@ -433,6 +433,15 @@ public class RelationTest {
     }
   }
 
+  @Test
+  public void testAppliesTo() {
+    assertThat(RelationType.INSTANCE_HYPERNYM.appliesTo(POS.NOUN)).isTrue();
+    assertThat(RelationType.ENTAILMENT.appliesTo(POS.VERB)).isTrue();
+    assertThat(RelationType.SIMILAR_TO.appliesTo(POS.ADJ)).isTrue();
+    assertThat(RelationType.DERIVED.appliesTo(POS.ADV)).isTrue();
+    assertThat(RelationType.INSTANCE_HYPERNYM.appliesTo(POS.VERB)).isFalse();
+  }
+
   @Ignore // not working yet - cycles?
   @Test
   public void shortestPaths() {
