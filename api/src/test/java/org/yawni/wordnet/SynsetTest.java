@@ -75,6 +75,16 @@ public class SynsetTest {
   }
 
   @Test
+  public void lexCategoryBeyondKnownLexnames() {
+    // Synset is lenient: generated WordNets can use lex_filenum >= 45, which has no Lexname
+    final WordNet wordNet = WordNet.getInstance();
+    final String[] fields = wordNet.getSynsetLineAt(POS.NOUN, 7846).split(" ", 3);
+    final Synset synset = new Synset(fields[0] + " 45 " + fields[2], wordNet);
+    assertThat(synset.getLexCategory()).isEqualTo("45");
+    assertThat(synset.getLexname()).isNull();
+  }
+
+  @Test
   public void getSynsetAt() {
     final Optional<Synset> findable = WN.getSynsetAt(POS.NOUN, 7846);
     assertThat(findable.map(Synset::getOffset)).isEqualTo(Optional.of(7846));

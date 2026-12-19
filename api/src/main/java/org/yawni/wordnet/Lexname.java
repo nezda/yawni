@@ -161,12 +161,14 @@ enum Lexname {
     return staticThis.ALIASES.valueOf(label);
   }
 
+  /** @return null for a {@code lexnum} with no {@code Lexname} (e.g., generated WordNets with extra lexfiles) */
   static Lexname lookupLexname(final int lexnum) {
-    return VALUES[lexnum];
+    return lexnum >= 0 && lexnum < VALUES.length ? VALUES[lexnum] : null;
   }
 
   static String lookupLexCategory(final int lexnum) {
-    return lookupLexname(lexnum).rawLabel;
+    final Lexname lexname = lookupLexname(lexnum);
+    return lexname != null ? lexname.rawLabel : String.valueOf(lexnum);
   }
 
   private static class staticThis {
