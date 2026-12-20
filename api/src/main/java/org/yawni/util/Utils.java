@@ -16,15 +16,9 @@
  */
 package org.yawni.util;
 
-import com.google.common.collect.HashMultiset;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableListMultimap;
 import com.google.common.collect.Iterables;
-import com.google.common.collect.ListMultimap;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Multiset;
-import com.google.common.collect.Sets;
-import com.google.common.primitives.Ints;
 
 import java.util.ArrayDeque;
 import java.util.Arrays;
@@ -36,15 +30,12 @@ import java.util.List;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
-import java.util.PriorityQueue;
-import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import org.yawni.wordnet.Relation;
 import org.yawni.wordnet.RelationType;
 import org.yawni.wordnet.Synset;
-import org.yawni.wordnet.WordNet;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.collect.ImmutableList.toImmutableList;
@@ -323,86 +314,6 @@ public class Utils {
       list.add(item);
     }
     return list;
-  }
-
-  static class Counted<T> implements Comparable<Counted<T>> {
-    public final T item;
-    public final int count;
-
-    Counted(final T item, final int count) {
-      this.item = item;
-      this.count = count;
-    }
-
-    @Override
-    public int compareTo(final Counted<T> that) {
-      return Ints.compare(this.count, that.count);
-    }
-  }
-
-  public static ListMultimap<Synset, Synset> dijkstraPath(Synset source) {
-    // standard algorithm copy/ported from https://github.com/gengoai/hermes/blob/987e7a05f9919476a86ce0af3d527a18fae8336c/wordnet/src/main/java/com/gengoai/hermes/wordnet/WordNet.java#L109
-    //    Counter<Synset> dist = Counters.newCounter();
-    WordNet wordNet = WordNet.getInstance();
-    Multiset<Synset> dist = HashMultiset.create();
-    Map<Synset, Synset> previous = new HashMap<>();
-    Set<Synset> visited = Sets.<Synset>newHashSet(source);
-    assert visited.size() == 1;
-
-    for (Synset other : wordNet.synsets(source.getPOS())) {
-      if (!other.equals(source)) {
-        dist.setCount(other, Integer.MAX_VALUE);
-        previous.put(other, null);
-      }
-    }
-
-    PriorityQueue<Counted<Synset>> queue = new PriorityQueue<>();
-    queue.add(new Counted<>(source, 0));
-
-    while (!queue.isEmpty()) {
-      Counted<Synset> next = queue.remove();
-
-      Synset synset = next.item;
-      visited.add(synset);
-
-      Iterable<Synset> neighbors = Stream.of(
-              synset.getSemanticRelationTargets(RelationType.HYPERNYM),
-              synset.getSemanticRelationTargets(RelationType.INSTANCE_HYPERNYM),
-              synset.getSemanticRelationTargets(RelationType.HYPONYM),
-              synset.getSemanticRelationTargets(RelationType.INSTANCE_HYPONYM)
-      ).flatMap(s -> s).collect(toImmutableList());
-
-      for (Synset neighbor : neighbors) {
-        final int alt = dist.count(synset);
-        if (alt != Integer.MAX_VALUE && (alt + 1) < dist.count(neighbor)) {
-          dist.setCount(neighbor, alt + 1);
-          previous.put(neighbor, synset);
-        }
-        if (!visited.contains(neighbor)) {
-          queue.add(new Counted<>(neighbor, alt));
-        }
-      }
-    }
-
-    final ImmutableListMultimap.Builder<Synset, Synset> path = ImmutableListMultimap.builder();
-    for (Synset other : wordNet.synsets(source.getPOS())) {
-      if (other.equals(source) || dist.count(other) == Integer.MAX_VALUE) {
-        continue;
-      }
-
-      Deque<Synset> stack = new LinkedList<>();
-      Synset u = other;
-      while (u != null && previous.containsKey(u)) {
-        stack.push(u);
-        u = previous.get(u);
-      }
-      while (!stack.isEmpty()) {
-        Synset to = stack.pop();
-        path.put(other, to);
-      }
-    }
-
-    return path.build();
   }
 
   /**
