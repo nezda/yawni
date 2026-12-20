@@ -44,6 +44,7 @@ class GetIndex extends AbstractList<CharSequence> {
   private static final char[] DEFAULT_TO_ALTERNATE = new char[]{ '_', '-' };
   private final char[] toAlternate;
   private final int numAlternations;
+  private static final int MAX_ALTERNATIONS = 1 << 16;
 
   // backwards compat hack
   // could vary behavior based on POS, Morphy, but actually don't
@@ -71,7 +72,8 @@ class GetIndex extends AbstractList<CharSequence> {
       numCandidates++;
     }
     // - there will be 2^n total variants where -- 2 because |{'-','_'}| == 2
-    this.numAlternations = (int) Math.pow(toAlternate.length, numCandidates);
+    final double numVariants = Math.pow(toAlternate.length, numCandidates);
+    this.numAlternations = numVariants > MAX_ALTERNATIONS ? 0 : (int) numVariants;
   }
 
   @Override

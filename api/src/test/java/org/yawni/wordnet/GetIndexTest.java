@@ -48,6 +48,11 @@ public class GetIndexTest {
     assertEquals(2*2*2, alternate("p_q_r_s"));
     assertEquals(3*3*3, experimentalAlternate("p_q_r_s"));
   }
+  @Test
+  public void testTooManySeparators() {
+    // 17 separators: 2^17 variants is over the limit, and no lemma has that many separators anyway
+    assertEquals(0, alternate("a_b_c_d_e_f_g_h_i_j_k_l_m_n_o_p_q_r"));
+  }
   static int alternate(final String searchStr) {
     final GetIndex alternator = new GetIndex(searchStr, POS.NOUN, null);
     final char[] defaultAlternate = new char[] { '_', '-'};
