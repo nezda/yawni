@@ -442,7 +442,7 @@ public class RelationTest {
     assertThat(RelationType.INSTANCE_HYPERNYM.appliesTo(POS.VERB)).isFalse();
   }
 
-  @Test
+  @Test(timeout = 30_000)
   public void testDistance() {
     final Synset tiger = WN.lookupWord("tiger", POS.NOUN).getSense(1).getSynset();
     final Synset parent = tiger.getSemanticRelationTargets(RelationType.HYPERNYM).findFirst().get();
@@ -450,9 +450,15 @@ public class RelationTest {
     assertThat(Utils.distance(tiger, tiger)).isEqualTo(0);
     assertThat(Utils.distance(tiger, parent)).isEqualTo(1);
     assertThat(Utils.distance(tiger, grandparent)).isEqualTo(2);
+    int i = 0;
+    for (final Synset synset : WN.synsets(POS.NOUN)) {
+      if (i++ % 1_000 == 0) {
+        // value is incidental; the point is touching many distinct sources within the timeout
+        assertThat(Utils.depth(synset)).as(synset.toString()).isGreaterThanOrEqualTo(0);
+      }
+    }
   }
 
-  @Ignore
   @Test
   public void shortestPaths() {
     final Stopwatch stopwatch = Stopwatch.createStarted();
