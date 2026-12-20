@@ -295,14 +295,6 @@ public class Utils {
   }
 
   /**
-   * @return the last item from {@code list} if it is not empty, or {@code null}
-   */
-  @Deprecated // use com.google.common.collect.Iterables.getLast
-  public static <T> T last(final List<T> list) {
-    return Iterables.getLast(list, null);
-  }
-
-  /**
    * Lazy initialization idiom for adding non-null {@code item} to
    * list, creating list if it is {@code null}.
    */
