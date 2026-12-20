@@ -23,6 +23,7 @@ import com.google.common.collect.Lists;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.util.List;
+import java.util.Locale;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
@@ -71,6 +72,13 @@ public class MorphosemanticRelationTest {
 
     assertThat(MorphosemanticRelation.fromValue("BY_MEANS_OF")).isSameAs(MorphosemanticRelation.BY_MEANS_OF);
     assertThat(MorphosemanticRelation.fromValue("by-means-of")).isSameAs(MorphosemanticRelation.BY_MEANS_OF);
+
+    // labels are the constant's name, e.g., "Body part" for BODY_PART (guards against copy-paste slips)
+    for (final MorphosemanticRelation relation : MorphosemanticRelation.values()) {
+      for (final String label : new String[] {relation.longNounLabel, relation.longVerbLabel}) {
+        assertThat(label.toUpperCase(Locale.ROOT).replaceAll("[- ]", "_")).isEqualTo(relation.name());
+      }
+    }
   }
 
 //  @Ignore

@@ -76,7 +76,7 @@ enum MorphosemanticRelation {
    * aka Inanimate Agent/Cause
    * e.g., insulate/insulator
    */
-  MATERIAL("Location", "Location"), // 114 intances
+  MATERIAL("Material", "Material"), // 114 instances
   /** e.g., kayak/kayak; cruise/cruiser */
   VEHICLE("Vehicle", "Vehicle"), // 87 instances
   /** e.g., abduct/abductor */
