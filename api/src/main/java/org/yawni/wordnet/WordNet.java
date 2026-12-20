@@ -149,9 +149,10 @@ public final class WordNet implements WordNetInterface {
   //
   // Entity lookup caching
   //
-  static final int DEFAULT_CACHE_CAPACITY = 10000;//100000;
-  private final Cache<DatabaseKey, Object> synsetCache = Caches.withCapacity(DEFAULT_CACHE_CAPACITY);
-  // single cache which uses 2 kinds kinds of keys (keeps utilization high)
+  static final int DEFAULT_CACHE_CAPACITY = 10_000;//100_000;
+  // > 117k synsets in WordNet 3.x: a smaller LRU gets 0% hits on full scans (each scan re-parses everything); soft refs keep it OOM-safe
+  private final Cache<DatabaseKey, Object> synsetCache = Caches.withCapacity(150_000);
+  // single cache which uses 2 kinds of keys (keeps utilization high)
   // - POSOffsetDatabaseKey (getIndexWordAt direct-hit cache) and StringPOSDatabaseKey (lookupWord query cache)
   private final Cache<DatabaseKey, Object> indexWordCache = Caches.withCapacity(DEFAULT_CACHE_CAPACITY);
 
