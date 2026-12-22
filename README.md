@@ -25,7 +25,7 @@ Yawni currently consists of 3 main modules:
 ## 🚀 Quick Start
 
 ### Basic steps 👣
-0. Install JDK 8 (or greater), Apache Maven 3.9.0 (or greater)
+0. Install JDK 11 (or greater), Apache Maven 3.9.0 (or greater)
 1. Specify the following Apache Maven dependencies in your project
     
 ```xml

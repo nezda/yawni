@@ -78,7 +78,7 @@
     <url>https://www.apache.org/</url>
   </organization>
   <properties>
-    <java.version>1.8</java.version>
+    <java.version>11</java.version>
     <!-- http://docs.codehaus.org/display/MAVENUSER/POM+Element+for+Source+File+Encoding -->
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <slf4jVersion>2.0.20</slf4jVersion>
@@ -347,8 +347,7 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
         <configuration>
-          <source>1.8</source>
-          <target>1.8</target>
+          <release>${java.version}</release>
           <!-- <fork>true</fork> -->
           <encoding>UTF-8</encoding> <!-- look for arrows () in UI (as in RELATED TO → (verb) cat#1 -->
           <debug>true</debug>
