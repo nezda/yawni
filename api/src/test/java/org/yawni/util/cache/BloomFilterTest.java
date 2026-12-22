@@ -21,7 +21,7 @@ import java.util.Random;
 import java.util.Set;
 import org.junit.Test;
 import org.yawni.util.CharSequences;
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
 import static org.junit.Assert.*;
 
 public class BloomFilterTest {

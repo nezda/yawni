@@ -28,7 +28,8 @@ import java.util.Set;
 import org.junit.BeforeClass;
 import org.junit.Ignore;
 import org.junit.Test;
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import org.yawni.util.Utils;
 import org.yawni.wordnet.WordNetInterface.WordNetVersion;
@@ -266,7 +267,7 @@ public class RelationTest {
     switch (VERSION) {
       case WN30:
         assertThat(turn1VGTargets).hasSize(2);
-        assertThat(turn1VGTargets).contains(turn4.getSynset(), turn19.getSynset());
+        assertThat(turn1VGTargets).containsAtLeast(turn4.getSynset(), turn19.getSynset());
       break;
     }
 
@@ -278,7 +279,7 @@ public class RelationTest {
     final List<RelationArgument> make7VGs = make7.getSynset().getRelationTargets(RelationType.VERB_GROUP);
     switch (VERSION) {
       case WN30:
-        assertThat(make7VGs).contains(make43.getSynset(), make44.getSynset());
+        assertThat(make7VGs).containsAtLeast(make43.getSynset(), make44.getSynset());
         break;
     }
   }
@@ -454,7 +455,7 @@ public class RelationTest {
     for (final Synset synset : WN.synsets(POS.NOUN)) {
       if (i++ % 1_000 == 0) {
         // value is incidental; the point is touching many distinct sources within the timeout
-        assertThat(Utils.depth(synset)).as(synset.toString()).isGreaterThanOrEqualTo(0);
+        assertWithMessage(synset.toString()).that(Utils.depth(synset)).isAtLeast(0);
       }
     }
   }
@@ -475,8 +476,7 @@ public class RelationTest {
     final Synset actualLcs = Utils.getLeastCommonSubsumer(tiger, king);
     assertThat(actualTigerDepth).isEqualTo(4);
     assertThat(actualKingDepth).isEqualTo(6);
-    assertThat(actualLcs.equals(expectedLcs))
-        .as("actualLcs: "+actualLcs+" expectedLcs: "+expectedLcs).isTrue();
+    assertWithMessage("actualLcs: "+actualLcs+" expectedLcs: "+expectedLcs).that(actualLcs.equals(expectedLcs)).isTrue();
     System.err.println("getLeastCommonSubsumer took: "+stopwatch);
   }
 }

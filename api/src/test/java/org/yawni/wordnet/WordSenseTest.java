@@ -21,7 +21,7 @@ import java.util.EnumSet;
 import java.util.List;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
 import org.yawni.wordnet.WordNetInterface.WordNetVersion;
 
 public class WordSenseTest {

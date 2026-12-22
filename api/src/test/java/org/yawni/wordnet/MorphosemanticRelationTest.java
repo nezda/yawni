@@ -29,7 +29,7 @@ import org.junit.Ignore;
 import org.junit.Test;
 import org.yawni.util.CharSequences;
 import static org.junit.Assert.*;
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
 import org.yawni.wordnet.WordNetInterface.WordNetVersion;
 
 public class MorphosemanticRelationTest {
@@ -67,11 +67,11 @@ public class MorphosemanticRelationTest {
   public void testEnum() {
 //    System.err.println("enum values: "+MorphosemanticRelation.getStringToRelMap());
     System.err.println("enum values: "+MorphosemanticRelation.aliases());
-    assertThat(MorphosemanticRelation.AGENT).isSameAs(MorphosemanticRelation.valueOf("AGENT"));
-    assertThat(MorphosemanticRelation.fromValue("AGENT")).isSameAs(MorphosemanticRelation.valueOf("AGENT"));
+    assertThat(MorphosemanticRelation.AGENT).isSameInstanceAs(MorphosemanticRelation.valueOf("AGENT"));
+    assertThat(MorphosemanticRelation.fromValue("AGENT")).isSameInstanceAs(MorphosemanticRelation.valueOf("AGENT"));
 
-    assertThat(MorphosemanticRelation.fromValue("BY_MEANS_OF")).isSameAs(MorphosemanticRelation.BY_MEANS_OF);
-    assertThat(MorphosemanticRelation.fromValue("by-means-of")).isSameAs(MorphosemanticRelation.BY_MEANS_OF);
+    assertThat(MorphosemanticRelation.fromValue("BY_MEANS_OF")).isSameInstanceAs(MorphosemanticRelation.BY_MEANS_OF);
+    assertThat(MorphosemanticRelation.fromValue("by-means-of")).isSameInstanceAs(MorphosemanticRelation.BY_MEANS_OF);
 
     // labels are the constant's name, e.g., "Body part" for BODY_PART (guards against copy-paste slips)
     for (final MorphosemanticRelation relation : MorphosemanticRelation.values()) {
@@ -159,25 +159,25 @@ public class MorphosemanticRelationTest {
     while ((line = lines.readLine()) != null) {
       // 100021265 nutrient%1:03:00:: uses 201204191 nutrify%2:34:00::
       final String[] parts = line.split(" ");
-      assertThat(parts).hasSize(5);
+      assertThat(parts).hasLength(5);
       assert parts.length == 5;
       // have to shear off leading digit which is POS indicator
-      assertThat(parts[0]).hasSize(9);
+      assertThat(parts[0]).hasLength(9);
       assert parts[0].length() == 9;
       final POS srcPOS = POS.fromOrdinal(Byte.parseByte(parts[0].substring(0, 1)));
       final int  srcOffset = Integer.parseInt(parts[0].substring(1));
       // nutrient%1:03:00::
       final String srcSenseKey = parts[1];
       final Synset srcSynset = WordNet.getInstance().getSynsetAt(srcPOS, srcOffset).orElse(null);
-      assertThat(srcSynset).isNotNull();
+      assertNotNull(srcSynset);
 
-      assertThat(parts[3]).hasSize(9);
+      assertThat(parts[3]).hasLength(9);
       assert parts[3].length() == 9;
       final POS targetPOS = POS.fromOrdinal(Byte.parseByte(parts[3].substring(0, 1)));
       final int targetOffset = Integer.parseInt(parts[3].substring(1));
       final String targetSenseKey = parts[4];
       final Synset targetSynset = WordNet.getInstance().getSynsetAt(targetPOS, targetOffset).orElse(null);
-      assertThat(targetSynset).isNotNull();
+      assertNotNull(targetSynset);
 
       // TODO
       // + get WordSense for given synset offset and senseKey (really, could get this from senseKey alone)
@@ -185,16 +185,16 @@ public class MorphosemanticRelationTest {
       final WordSense srcWordSense = srcSynset.getWordSense(srcSenseKey);
       assert srcWordSense != null : "srcSenseKey: "+srcSenseKey+ " existing senseKeys: \n"+
         Joiner.on("\n").join(senseKeysOf(srcSynset));
-      assertThat(srcWordSense).isNotNull();
+      assertNotNull(srcWordSense);
       final int srcSynsetIdx = srcSynset.getSynsetIndex(srcWordSense);
-      assertThat(srcSynsetIdx).isGreaterThanOrEqualTo(0);
+      assertThat(srcSynsetIdx).isAtLeast(0);
 
       final WordSense targetWordSense = targetSynset.getWordSense(targetSenseKey);
       assert targetWordSense != null : "targetSenseKey: "+targetSenseKey+ " existing senseKeys: \n"+
         Joiner.on("\n").join(senseKeysOf(targetSynset));
-      assertThat(targetWordSense).isNotNull();
+      assertNotNull(targetWordSense);
       final int targetSynsetIdx = targetSynset.getSynsetIndex(targetWordSense);
-      assertThat(targetSynsetIdx).isGreaterThanOrEqualTo(0);
+      assertThat(targetSynsetIdx).isAtLeast(0);
 
       // print new line to stdout:
       // - synsetIndex AND senseKey

@@ -21,7 +21,7 @@ import static org.junit.Assert.*;
 
 import java.util.*;
 
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
 import org.yawni.wordnet.WordNetInterface.WordNetVersion;
 
 /**
@@ -272,8 +272,8 @@ public class MorphyTest {
   @Test
   public void testPrepositionAfterSecondWord() {
     // hasprep() must look past the 2nd word to find "on"
-    assertThat(stem("laying eyes on", POS.VERB)).containsOnly("lay eyes on");
-    assertThat(stem("laid eyes on", POS.VERB)).containsOnly("lay eyes on");
+    assertThat(stem("laying eyes on", POS.VERB)).containsExactly("lay eyes on");
+    assertThat(stem("laid eyes on", POS.VERB)).containsExactly("lay eyes on");
   }
 
   @Test

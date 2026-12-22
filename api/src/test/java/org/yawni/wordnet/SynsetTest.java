@@ -22,7 +22,7 @@ import com.google.common.collect.ImmutableMap;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import static com.google.common.collect.Iterables.contains;
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
 import org.yawni.wordnet.WordNetInterface.WordNetVersion;
 
 public class SynsetTest {

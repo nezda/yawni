@@ -22,7 +22,7 @@ import org.yawni.wordnet.WordNetInterface;
 import org.yawni.wordnet.WordNet;
 import org.yawni.wordnet.POS;
 import org.yawni.wordnet.Word;
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
 
 public class WordCaseUtilsTest {
   private WordNetInterface dictionary;
@@ -39,21 +39,21 @@ public class WordCaseUtilsTest {
     word = getWord(lemma, POS.NOUN);
     System.err.println("case variants: "+WordCaseUtils.getUniqueLemmaCaseVariants(word));
     System.err.println("dominant case: "+WordCaseUtils.getDominantCasedLemma(word));
-    assertThat(WordCaseUtils.getUniqueLemmaCaseVariants(word)).containsExactly("Cd", "cd", "CD");
+    assertThat(WordCaseUtils.getUniqueLemmaCaseVariants(word)).containsExactly("Cd", "cd", "CD").inOrder();
     assertThat(WordCaseUtils.getDominantCasedLemma(word)).isEqualTo("cd");
 
     lemma = "roma";
     word = getWord(lemma, POS.NOUN);
     System.err.println("case variants: "+WordCaseUtils.getUniqueLemmaCaseVariants(word));
     System.err.println("dominant case: "+WordCaseUtils.getDominantCasedLemma(word));
-    assertThat(WordCaseUtils.getUniqueLemmaCaseVariants(word)).containsExactly("Roma");
+    assertThat(WordCaseUtils.getUniqueLemmaCaseVariants(word)).containsExactly("Roma").inOrder();
     assertThat(WordCaseUtils.getDominantCasedLemma(word)).isEqualTo("Roma");
 
     lemma = "rom";
     word = getWord(lemma, POS.NOUN);
     System.err.println("case variants: "+WordCaseUtils.getUniqueLemmaCaseVariants(word));
     System.err.println("dominant case: "+WordCaseUtils.getDominantCasedLemma(word));
-    assertThat(WordCaseUtils.getUniqueLemmaCaseVariants(word)).containsExactly("ROM");
+    assertThat(WordCaseUtils.getUniqueLemmaCaseVariants(word)).containsExactly("ROM").inOrder();
     assertThat(WordCaseUtils.getDominantCasedLemma(word)).isEqualTo("ROM");
   }
 

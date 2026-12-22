@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.*;
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
 import static org.yawni.wordnet.GlossAndExampleUtils.*;
 
 public class GlossAndExampleUtilsTest {
@@ -100,7 +100,7 @@ public class GlossAndExampleUtilsTest {
     assertThat(getDefinitions(release.getSynset())).contains(definition1);
     final List<String> examples = getExamples(release.getSynset());
 //    System.err.println("examples: "+Joiner.on('\n').join(examples));
-    assertThat(examples).contains(example1, example2);
+    assertThat(examples).containsAtLeast(example1, example2);
   }
 
   // invalid example
