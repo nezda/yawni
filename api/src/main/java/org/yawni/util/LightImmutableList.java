@@ -118,6 +118,7 @@ public abstract class LightImmutableList<E> implements List<E>, RandomAccess {
    * Selects the most efficient implementation based on the length of {@code all}
    */
   @SafeVarargs
+  @SuppressWarnings("varargs") // the arraycopy below only reads the array
   public static <E> LightImmutableList<E> of(E... all) {
     switch (all.length) {
       case 0: return LightImmutableList.of();
