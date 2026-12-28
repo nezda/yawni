@@ -28,16 +28,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.yawni.wordnet.WordNetInterface.WordNetVersion;
 
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.security.AccessControlException;
-import java.util.Objects;
 import java.util.Vector;
-import javax.imageio.ImageIO;
 import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
 import javax.swing.Action;
@@ -88,7 +85,7 @@ class Browser extends JFrame implements Thread.UncaughtExceptionHandler {
 
   // see if we're Mac OS X; crucial to loading and using the OSXAdapter class
   static final boolean IS_MAC_OS_X = System.getProperty("os.name").toLowerCase().startsWith("mac os x");
-  static final int MENU_MASK = Toolkit.getDefaultToolkit().getMenuShortcutKeyMask();
+  static final int MENU_MASK = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
 
   private final Application app = Application.getInstance();
 

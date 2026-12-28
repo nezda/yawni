@@ -82,7 +82,7 @@ class SearchFrame extends JDialog {
 //          System.err.println("GOTCHA! "+evt+" ctrl mod: "+((evt.getModifiers() & Event.CTRL_MASK) != 0));
           setVisible(false);
         } else if (evt.getKeyChar() == 'w' &&
-          (evt.getModifiers() & Browser.MENU_MASK) != 0) {
+          (evt.getModifiersEx() & Browser.MENU_MASK) != 0) {
           setVisible(false);
         }
       }

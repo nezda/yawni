@@ -50,7 +50,6 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import javax.swing.*;
@@ -82,7 +81,7 @@ public class BrowserPanel extends JPanel {
   private final Browser browser;
   private String currentlyDisplayedValue;
 
-  private static final int MENU_MASK = Toolkit.getDefaultToolkit().getMenuShortcutKeyMask();
+  private static final int MENU_MASK = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
   private final JTextField searchField;
   private final JButton searchButton;
   private final UndoManager undoManager;
@@ -254,10 +253,10 @@ public class BrowserPanel extends JPanel {
     final InputMap zoomInput = this.searchField.getInputMap();
     zoomInput.put(getKeyStroke(KeyEvent.VK_EQUALS, 0), resultEditorPane.biggerFont);
     zoomInput.put(getKeyStroke(KeyEvent.VK_EQUALS, MENU_MASK), resultEditorPane.biggerFont);
-    zoomInput.put(getKeyStroke(KeyEvent.VK_EQUALS, MENU_MASK | InputEvent.SHIFT_MASK), resultEditorPane.biggerFont);
+    zoomInput.put(getKeyStroke(KeyEvent.VK_EQUALS, MENU_MASK | InputEvent.SHIFT_DOWN_MASK), resultEditorPane.biggerFont);
     zoomInput.put(getKeyStroke(KeyEvent.VK_MINUS, 0), resultEditorPane.smallerFont);
     zoomInput.put(getKeyStroke(KeyEvent.VK_MINUS, MENU_MASK), resultEditorPane.smallerFont);
-    zoomInput.put(getKeyStroke(KeyEvent.VK_MINUS, MENU_MASK | InputEvent.SHIFT_MASK), resultEditorPane.smallerFont);
+    zoomInput.put(getKeyStroke(KeyEvent.VK_MINUS, MENU_MASK | InputEvent.SHIFT_DOWN_MASK), resultEditorPane.smallerFont);
 
     final String[] extraKeys = new String[] {
       "pressed",
@@ -282,10 +281,10 @@ public class BrowserPanel extends JPanel {
 
         // yea these don't use extraKey
         focusAncestorInputMap.put(getKeyStroke(KeyEvent.VK_EQUALS, MENU_MASK), "bigger");
-        focusAncestorInputMap.put(getKeyStroke(KeyEvent.VK_EQUALS, MENU_MASK | InputEvent.SHIFT_MASK), "bigger");
+        focusAncestorInputMap.put(getKeyStroke(KeyEvent.VK_EQUALS, MENU_MASK | InputEvent.SHIFT_DOWN_MASK), "bigger");
         actionMap.put("bigger", resultEditorPane.biggerFont);
         focusAncestorInputMap.put(getKeyStroke(KeyEvent.VK_MINUS, MENU_MASK), "smaller");
-        focusAncestorInputMap.put(getKeyStroke(KeyEvent.VK_MINUS, MENU_MASK | InputEvent.SHIFT_MASK), "smaller");
+        focusAncestorInputMap.put(getKeyStroke(KeyEvent.VK_MINUS, MENU_MASK | InputEvent.SHIFT_DOWN_MASK), "smaller");
         actionMap.put("smaller", resultEditorPane.smallerFont);
       }
     }
@@ -360,12 +359,12 @@ public class BrowserPanel extends JPanel {
     //XXX item.setIcon(browser.BLANK_ICON);
     // http://sketchup.google.com/support/bin/answer.py?hl=en&answer=70151
     // redo is Shift+Command+Z on OS X, Ctrl+Y on Windows (and everything else)
-    if (MENU_MASK != java.awt.event.InputEvent.META_MASK) {
+    if (MENU_MASK != java.awt.event.InputEvent.META_DOWN_MASK) {
       item.setAccelerator(getKeyStroke(KeyEvent.VK_Y, MENU_MASK));
     } else {
       item.setAccelerator(getKeyStroke(
         KeyEvent.VK_Z,
-        MENU_MASK | java.awt.event.InputEvent.SHIFT_MASK));
+        MENU_MASK | java.awt.event.InputEvent.SHIFT_DOWN_MASK));
     }
 
     fileMenu.addSeparator();
