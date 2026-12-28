@@ -126,13 +126,8 @@ public abstract class LightImmutableList<E> implements List<E>, RandomAccess {
       case 4: return LightImmutableList.of(all[0], all[1], all[2], all[3]);
       case 5: return LightImmutableList.of(all[0], all[1], all[2], all[3], all[4]);
       default:
-        if (all.length > 5) {
-          //return new Restleton<E>(all);
-          return new RegularImmutableList<>(all);
-        } else {
-          // this is impossible
-          throw new IllegalStateException();
-        }
+        //return new Restleton<E>(all);
+        return new RegularImmutableList<>(all);
     }
   }
   public static <E> LightImmutableList<E> copyOf(final Iterable<? extends E> elements) {
@@ -257,7 +252,7 @@ public abstract class LightImmutableList<E> implements List<E>, RandomAccess {
     }
     @Override
     public Iterator<E> iterator() {
-      return Collections.<E>emptyList().iterator();
+      return Collections.emptyIterator();
     }
     @Override
     public ListIterator<E> listIterator() {
