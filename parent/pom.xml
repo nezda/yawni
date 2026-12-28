@@ -354,8 +354,8 @@
           <debug>true</debug>
           <showDeprecation>true</showDeprecation>
           <showWarnings>true</showWarnings>
-          <compilerArgument>-Xlint:-serial</compilerArgument>
           <compilerArgs>
+            <arg>-Xlint:all,-serial</arg>
             <arg>-Xmaxerrs</arg><arg>10000000</arg>
             <arg>-Xmaxwarns</arg><arg>10000000</arg>
           </compilerArgs>
