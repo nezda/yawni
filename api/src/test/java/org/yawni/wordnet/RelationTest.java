@@ -446,8 +446,8 @@ public class RelationTest {
   @Test(timeout = 30_000)
   public void testDistance() {
     final Synset tiger = WN.lookupWord("tiger", POS.NOUN).getSense(1).getSynset();
-    final Synset parent = tiger.getSemanticRelationTargets(RelationType.HYPERNYM).findFirst().get();
-    final Synset grandparent = parent.getSemanticRelationTargets(RelationType.HYPERNYM).findFirst().get();
+    final Synset parent = tiger.getSemanticRelationTargets(RelationType.HYPERNYM).findFirst().orElseThrow();
+    final Synset grandparent = parent.getSemanticRelationTargets(RelationType.HYPERNYM).findFirst().orElseThrow();
     assertThat(Utils.distance(tiger, tiger)).isEqualTo(0);
     assertThat(Utils.distance(tiger, parent)).isEqualTo(1);
     assertThat(Utils.distance(tiger, grandparent)).isEqualTo(2);

@@ -187,7 +187,7 @@ public class WordNetInterfaceTest {
 
     // basic 8-digit offset query
     // NOTE: leading zero integer literal is octal! (base 8), e.g., 04073208 != 4073208
-    // in fact, 04073208 is not a valid octal number because 8 is not a valid octimal (?) digit
+    // in fact, 04073208 is not a valid octal number because 8 is not a valid octal (?) digit
     assertThat(010).isEqualTo(8);
 
     offset = 4073208;

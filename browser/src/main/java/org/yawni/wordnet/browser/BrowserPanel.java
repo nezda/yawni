@@ -679,7 +679,7 @@ public class BrowserPanel extends JPanel {
     // TODO normalize internal space
     final String inputString = searchField.getText().trim();
     this.currentlyDisplayedValue = inputString;
-    if (inputString.length() == 0) {
+    if (inputString.isEmpty()) {
       resultEditorPane.setFocusable(false);
       updateStatusBar(Status.INTRO);
       for (final RelationTypeComboBox comboBox : this.posBoxes.values()) {
@@ -1189,7 +1189,7 @@ public class BrowserPanel extends JPanel {
         append(GlossAndExampleUtils.getDefinitionsChunk(synset)).
         append("</div>");
       final String examplesChunk = GlossAndExampleUtils.getExamplesChunk(synset);
-      if (examplesChunk.length() != 0) {
+      if (!examplesChunk.isEmpty()) {
         description.append("<div class=\"examples\">").
           append(examplesChunk).
           append("</div>");

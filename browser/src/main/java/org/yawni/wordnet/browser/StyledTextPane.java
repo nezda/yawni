@@ -64,7 +64,7 @@ class StyledTextPane extends JTextPane {
 
   @Override
   public void setText(final String text) {
-    if (text == null || text.length() == 0) {
+    if (text == null || text.isEmpty()) {
       clear();
     } else {
       super.setText(text);

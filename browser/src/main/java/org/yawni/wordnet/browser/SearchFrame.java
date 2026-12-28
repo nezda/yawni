@@ -212,7 +212,7 @@ class SearchFrame extends JDialog {
     this.add(this.searchPanel, BorderLayout.NORTH);
 
     // build reactive searching ListModel + DocumentListener
-    this.searchListModel = new ConcurrentSearchListModel<String>() {
+    this.searchListModel = new ConcurrentSearchListModel<>() {
       @Override
       public Iterable<String> search(final String query) {
         // performs the actual search
@@ -264,7 +264,7 @@ class SearchFrame extends JDialog {
             updateStatusBar(Status.ONE_HIT);
           }
         } else {
-          if (query.length() != 0) {
+          if (!query.isEmpty()) {
             updateStatusBar(Status.NO_MATCHES);
           } else {
             updateStatusBar(Status.NO_SEARCH);
