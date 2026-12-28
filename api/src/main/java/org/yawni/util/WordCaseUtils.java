@@ -16,6 +16,7 @@
  */
 package org.yawni.util;
 
+import com.google.common.collect.ImmutableList;
 import java.util.List;
 import org.yawni.wordnet.Experimental;
 import org.yawni.wordnet.Word;
@@ -30,7 +31,7 @@ public final class WordCaseUtils {
    */
   @Experimental
   public static List<String> getUniqueLemmaCaseVariants(final Word word) {
-    return LightImmutableList.copyOf(Utils.uniq(transform(word.getWordSenses(), new WordSenseToLemma())));
+    return ImmutableList.copyOf(Utils.uniq(transform(word.getWordSenses(), new WordSenseToLemma())));
   }
 
   /**

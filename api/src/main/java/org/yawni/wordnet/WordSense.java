@@ -27,7 +27,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import org.yawni.util.CharSequences;
-import org.yawni.util.LightImmutableList;
+import com.google.common.collect.ImmutableList;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static org.yawni.util.Utils.add;
@@ -153,7 +153,7 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
 
   @Override
   public Iterator<WordSense> iterator() {
-    return LightImmutableList.of(this).iterator();
+    return ImmutableList.of(this).iterator();
   }
 
   public String adjFlagsToString() {
@@ -445,12 +445,12 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
    */
   public List<String> getVerbFrames() {
     if (getPOS() != POS.VERB) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
     final CharSequence senseKey = getSenseKey();
     final WordNet wn = synset.wordNet;
     final String sentenceNumbers = wn.lookupVerbSentencesNumbers(senseKey);
-    List<String> frames = LightImmutableList.of();
+    List<String> frames = ImmutableList.of();
     if (sentenceNumbers != null) {
       frames = Lists.newArrayList();
       // fetch the illustrative sentences indicated in sentenceNumbers
@@ -500,7 +500,7 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
         }
       }
     }
-    return LightImmutableList.copyOf(frames);
+    return ImmutableList.copyOf(frames);
   }
 
   /**
@@ -599,9 +599,9 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
       list = add(list, relation);
     }
     if (list == null) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
-    return LightImmutableList.copyOf(list);
+    return ImmutableList.copyOf(list);
   }
 
   @Override

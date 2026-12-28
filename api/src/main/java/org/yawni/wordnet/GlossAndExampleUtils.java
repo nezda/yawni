@@ -22,7 +22,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.yawni.util.LightImmutableList;
+import com.google.common.collect.ImmutableList;
 
 /**
  * Utility methods for heuristically parsing WordNet glosses to separate definitions and examples.
@@ -135,7 +135,7 @@ public class GlossAndExampleUtils {
         definitions.add(groupText);
       }
     }
-    return LightImmutableList.copyOf(definitions);
+    return ImmutableList.copyOf(definitions);
   }
 
   /**
@@ -153,7 +153,7 @@ public class GlossAndExampleUtils {
     }
     final int groupCount = match.groupCount();
     if (groupCount == 0) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
     final List<String> examples = new ArrayList<>(groupCount);
     for (int i = 0; i < groupCount; i++) {
@@ -162,6 +162,6 @@ public class GlossAndExampleUtils {
         examples.add(groupText);
       }
     }
-    return LightImmutableList.copyOf(examples);
+    return ImmutableList.copyOf(examples);
   }
 }

@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.yawni.util.LightImmutableList;
+import com.google.common.collect.ImmutableList;
 import org.yawni.util.cache.Caches;
 import org.yawni.util.CharSequenceTokenizer;
 import org.yawni.util.Utils;
@@ -96,7 +96,7 @@ class Morphy {
   };
 
   private final WordNet dictionary;
-  private final Cache<DatabaseKey, LightImmutableList<String>> morphyCache;
+  private final Cache<DatabaseKey, ImmutableList<String>> morphyCache;
 
   Morphy(final WordNet dictionary) {
     this.dictionary = dictionary;
@@ -174,14 +174,14 @@ class Morphy {
    * TODO simplify this code - is a brute force port from tricky C code.
    * Consider Java idioms like StringTokenizer/Scanner.
    */
-  LightImmutableList<String> morphstr(final String origstr, POS pos) {
+  ImmutableList<String> morphstr(final String origstr, POS pos) {
     if (pos == POS.SAT_ADJ) {
       pos = POS.ADJ;
     }
 
     //TODO cache would have more coverage if searchNormalize()'d variant were used
     final WordNet.DatabaseKey cacheKey = new StringPOSDatabaseKey(origstr, pos);
-    final LightImmutableList<String> cached = morphyCache.get(cacheKey);
+    final ImmutableList<String> cached = morphyCache.get(cacheKey);
     if (cached != null) {
       //FIXME doesn't cache null (i.e., combinations not in WordNet)
       return cached;
@@ -189,8 +189,8 @@ class Morphy {
 
     // Assume string hasn't had spaces substituted with '_'
     final String str = searchNormalize(origstr);
-    if (str.length() == 0) {
-      return LightImmutableList.of();
+    if (str.isEmpty()) {
+      return ImmutableList.of();
     }
     int wordCount = countWords(str, '_');
     if (log.isTraceEnabled()) {
@@ -206,7 +206,7 @@ class Morphy {
     final List<String> toReturn = new ArrayList<>();
 
     // First try exception list
-    LightImmutableList<String> tmp = dictionary.getExceptions(str, pos);
+    ImmutableList<String> tmp = dictionary.getExceptions(str, pos);
     if (! tmp.isEmpty() && ! tmp.get(1).equals(str)) {
       // force next time to pass null
       svcnt = 1;
@@ -341,7 +341,7 @@ class Morphy {
       final String queryStr = wordStr = str.substring(st_idx);
 
       // this will trivially return null if queryStr == ""
-      final LightImmutableList<String> morphWords = morphword(queryStr, pos);
+      final ImmutableList<String> morphWords = morphword(queryStr, pos);
 
       assert searchstr != null;
 
@@ -420,7 +420,7 @@ class Morphy {
     }
     //TODO toReturn has output with spaces (not underscores) and may include case
     //
-    final LightImmutableList<String> uniqed = LightImmutableList.copyOf(Utils.dedup(toReturn));
+    final ImmutableList<String> uniqed = ImmutableList.copyOf(Utils.dedup(toReturn));
     morphyCache.put(cacheKey, uniqed);
     if (log.isDebugEnabled()) {
       log.debug("returning "+uniqed+" for origstr: \""+origstr+"\" "+pos+" str: "+str);
@@ -450,12 +450,12 @@ class Morphy {
    * in POS {@code pos}.
    * <p> Port of {@code morph.c morphword()}.
    */
-  private LightImmutableList<String> morphword(final String wordStr, final POS pos) {
-    if (wordStr == null || wordStr.length() == 0) {
-      return LightImmutableList.of();
+  private ImmutableList<String> morphword(final String wordStr, final POS pos) {
+    if (wordStr == null || wordStr.isEmpty()) {
+      return ImmutableList.of();
     }
     // first look for word on exception list
-    final LightImmutableList<String> tmp = dictionary.getExceptions(wordStr, pos);
+    final ImmutableList<String> tmp = dictionary.getExceptions(wordStr, pos);
     if (! tmp.isEmpty()) {
       // found it in exception list
       // LN skips first one because of modified getExceptions semantics
@@ -464,7 +464,7 @@ class Morphy {
 
     if (pos == POS.ADV) {
       // use only the exception list for adverbs
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
 
     String tmpbuf = null;
@@ -476,7 +476,7 @@ class Morphy {
         // special case for *ful "boxesful" → "boxful"
       } else if (wordStr.length() <= 2 || wordStr.endsWith("ss")) {
         // check for noun ending with 'ss' or short words
-        return LightImmutableList.of();
+        return ImmutableList.of();
       }
     }
 
@@ -508,10 +508,10 @@ class Morphy {
         if (log.isDebugEnabled()) {
           log.debug("returning retval+end: " + retval + end + " retval: \"" + retval + "\" end: \"" + end+"\"");
         }
-        return LightImmutableList.of(retval + end);
+        return ImmutableList.of(retval + end);
       }
     }
-    return LightImmutableList.of();
+    return ImmutableList.of();
   }
 
   /**
@@ -571,7 +571,7 @@ class Morphy {
     // off, check for validity, then try various morphs with the
     // rest of the phrase tacked on, trying to find a match.
 
-    LightImmutableList<String> lastwd = LightImmutableList.of();
+    ImmutableList<String> lastwd = ImmutableList.of();
     String end = null;
     final int rest = s.indexOf('_');
     final int last = s.lastIndexOf('_');
@@ -598,7 +598,7 @@ class Morphy {
     // First try to find the verb (which we are assuming is the first word) in
     // the exception list
 
-    final LightImmutableList<String> exc_words = dictionary.getExceptions(firstWord, POS.VERB);
+    final ImmutableList<String> exc_words = dictionary.getExceptions(firstWord, POS.VERB);
     if (log.isDebugEnabled() &&
         ! exc_words.isEmpty() && ! exc_words.get(1).equals(firstWord)) {
       log.debug("exc_words " + exc_words +
@@ -674,7 +674,7 @@ class Morphy {
     return null;
   }
 
-  private void checkLosingVariants(final LightImmutableList<String> words, final String message) {
+  private void checkLosingVariants(final ImmutableList<String> words, final String message) {
     if (words.size() != 1) {
       log.warn("{} losing variants!: {}", message, words);
     }

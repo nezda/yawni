@@ -25,7 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.yawni.util.CharSequences;
 import org.yawni.util.EnumAliases;
-import org.yawni.util.LightImmutableList;
+import com.google.common.collect.ImmutableList;
 
 /**
  * Handler for {@link WordNet#synsets(String)} and
@@ -147,7 +147,7 @@ enum Command {
   private static final Logger log = LoggerFactory.getLogger(Command.class);
 
   private List<String> variants() {
-    return LightImmutableList.of(name().toLowerCase(), name());
+    return ImmutableList.of(name().toLowerCase(), name());
   }
 
   /**
