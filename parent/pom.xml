@@ -355,10 +355,10 @@
           <showDeprecation>true</showDeprecation>
           <showWarnings>true</showWarnings>
           <compilerArgument>-Xlint:-serial</compilerArgument>
-          <compilerArguments>
-            <Xmaxerrs>10000000</Xmaxerrs>
-            <Xmaxwarns>10000000</Xmaxwarns>
-          </compilerArguments>
+          <compilerArgs>
+            <arg>-Xmaxerrs</arg><arg>10000000</arg>
+            <arg>-Xmaxwarns</arg><arg>10000000</arg>
+          </compilerArgs>
           <verbose/>
         </configuration>
       </plugin>
@@ -366,7 +366,7 @@
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>buildnumber-maven-plugin</artifactId>
         <configuration>
-          <timestampFormat>{0,date,yyyy-MM-dd HH:mm:ss}</timestampFormat>
+          <timestampFormat>yyyy-MM-dd HH:mm:ss</timestampFormat>
           <doCheck>false</doCheck>
           <doUpdate>false</doUpdate>
         </configuration>
