@@ -26,8 +26,8 @@ import org.yawni.util.LightImmutableList;
 
 /**
  * Utility methods for heuristically parsing WordNet glosses to separate definitions and examples.
- * @yawni.experimental
  */
+@Experimental
 public class GlossAndExampleUtils {
 
   // for WordNet 3.0, this is never empty
@@ -116,9 +116,9 @@ public class GlossAndExampleUtils {
 
   /**
    * Some glosses contain multiple definitions.
-   * @yawni.experimental
    * @see Synset#getGloss()
    */
+  @Experimental
   public static List<String> getDefinitions(final Synset synset) {
     final String sentenceGloss = synset.getGloss();
     final Matcher match = GLOSS_DEFINITIONS_PATTERN.matcher(sentenceGloss);
@@ -141,8 +141,8 @@ public class GlossAndExampleUtils {
    * Many glosses contain 1 or more examples; the formatting of a small fraction of the examples is
    * inconsistent.
    * @see Synset#getGloss()
-   * @yawni.experimental
    */
+  @Experimental
   public static List<String> getExamples(final Synset synset) {
     final String sentenceGloss = synset.getGloss();
     final Matcher match = GLOSS_EXAMPLES_PATTERN.matcher(sentenceGloss);

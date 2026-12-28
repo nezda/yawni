@@ -691,18 +691,6 @@
           <!-- <bottom>Copyright &#169; {inceptionYear}-{currentYear} {organizationName}. All Rights Reserved.</bottom> -->
           <doctitle>${project.name} ${project.version}</doctitle>
           <windowtitle>${project.name} ${project.version}</windowtitle>
-          <tags>
-            <tag>
-              <name>yawni.experimental</name>
-              <placement>a</placement>
-              <head>WARNING: This API is experimental and might change in incompatible ways in the next release.</head>
-            </tag>
-            <tag>
-              <name>yawni.internal</name>
-              <placement>a</placement>
-              <head>NOTE: This API is for Yawni internal purposes only and might change in incompatible ways in the next release.</head>
-            </tag>
-          </tags>
         </configuration>
       </plugin>
       <plugin>

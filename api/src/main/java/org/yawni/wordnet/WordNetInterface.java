@@ -16,7 +16,6 @@
  */
 package org.yawni.wordnet;
 
-import com.google.common.annotations.Beta;
 import com.google.common.collect.ImmutableList;
 import java.net.URL;
 import java.util.List;
@@ -181,9 +180,8 @@ public interface WordNetInterface {
    * @return An iterable of the exceptional strings.
    * @see <a href="https://wordnet.princeton.edu/documentation/morphy7wn#sect3">
    *   https://wordnet.princeton.edu/documentation/morphy7wn#sect3</a>
-   * @yawni.experimental
    */
-  @Beta
+  @Experimental
   Iterable<List<String>> exceptions(final POS pos);
 
   /**
@@ -192,9 +190,8 @@ public interface WordNetInterface {
    * @param query Query string.
    * @return An iterable of {@code Synset}s.
    * @throws IllegalArgumentException to indicate an unsupported and/or malformed query.
-   * @yawni.experimental
    */
-  @Beta
+  @Experimental
   Iterable<Synset> synsets(final String query);
 
   /**
@@ -203,9 +200,8 @@ public interface WordNetInterface {
    * @param query Query string.
    * @return An iterable of {@code WordSense}s.
    * @throws IllegalArgumentException to indicate an unsupported and/or malformed query.
-   * @yawni.experimental
    */
-  @Beta
+  @Experimental
   Iterable<WordSense> wordSenses(final String query);
 
   /**

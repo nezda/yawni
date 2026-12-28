@@ -28,7 +28,6 @@ import java.util.Iterator;
  * in each of the provided <em>mutually sortable</em> <em>sorted</em> {@code Iterable}s.
  *
  * <p> TODO add support for {@link java.util.Comparator}s
- * @yawni.internal
  */
 public final class MergedIterable<T extends Object & Comparable<? super T>>
     implements Iterable<T>, Serializable {

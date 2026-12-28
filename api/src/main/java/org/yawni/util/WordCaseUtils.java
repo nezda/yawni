@@ -17,6 +17,7 @@
 package org.yawni.util;
 
 import java.util.List;
+import org.yawni.wordnet.Experimental;
 import org.yawni.wordnet.Word;
 import static com.google.common.collect.Iterables.transform;
 
@@ -26,8 +27,8 @@ public final class WordCaseUtils {
   /**
    * note this only adds case variants within its POS
    * weird cases exist: NOUN "Romaic", ADJ "romaic"
-   * @yawni.experimental
    */
+  @Experimental
   public static List<String> getUniqueLemmaCaseVariants(final Word word) {
     return LightImmutableList.copyOf(Utils.uniq(transform(word.getWordSenses(), new WordSenseToLemma())));
   }
