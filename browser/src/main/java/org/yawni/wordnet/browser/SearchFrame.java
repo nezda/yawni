@@ -455,7 +455,9 @@ class SearchFrame extends JDialog {
   } // end enum Status
 
   private void updateStatusBar(final Status status, final Object... args) {
-    this.statusLabel.setText(status.get(args));
+    // searchDone is called from the search executor thread
+    final String text = status.get(args);
+    SwingUtilities.invokeLater(() -> this.statusLabel.setText(text));
   }
 
   /** Used by BrowserPanel to pre-populate the search field */
