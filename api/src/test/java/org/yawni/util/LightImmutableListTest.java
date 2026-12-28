@@ -143,6 +143,13 @@ public class LightImmutableListTest {
     listTest(result, resultFromArray);
   }
   @Test
+  public void ofArrayIsNotAliased() {
+    final Integer[] elements = new Integer[]{ 0, 1, 2, 3, 4, 5, 6 };
+    final LightImmutableList<Integer> result = LightImmutableList.of(elements);
+    elements[0] = 99;
+    assertEquals(Integer.valueOf(0), result.get(0));
+  }
+  @Test
   public void iterable() {
 //    System.out.println("iterable()");
     Integer[] elements = new Integer[]{ 0, 1, 2, 3, 4};

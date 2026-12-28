@@ -117,6 +117,7 @@ public abstract class LightImmutableList<E> implements List<E>, RandomAccess {
   /**
    * Selects the most efficient implementation based on the length of {@code all}
    */
+  @SafeVarargs
   public static <E> LightImmutableList<E> of(E... all) {
     switch (all.length) {
       case 0: return LightImmutableList.of();
@@ -127,7 +128,10 @@ public abstract class LightImmutableList<E> implements List<E>, RandomAccess {
       case 5: return LightImmutableList.of(all[0], all[1], all[2], all[3], all[4]);
       default:
         //return new Restleton<E>(all);
-        return new RegularImmutableList<>(all);
+        // copy so later changes to the caller's array can't show through
+        final Object[] copy = new Object[all.length];
+        System.arraycopy(all, 0, copy, 0, copy.length);
+        return new RegularImmutableList<>(copy);
     }
   }
   public static <E> LightImmutableList<E> copyOf(final Iterable<? extends E> elements) {
