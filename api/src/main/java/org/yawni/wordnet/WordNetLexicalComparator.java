@@ -51,7 +51,7 @@ public final class WordNetLexicalComparator implements Comparator<CharSequence>,
     final int s2Len = s2.length();
     int result, o1, o2;
     o1 = o2 = 0;
-    final int end = s1Len < s2Len ? s1Len : s2Len;
+    final int end = Math.min(s1Len, s2Len);
     char c1, c2;
     while (o1 < end) {
       c1 = s1.charAt(o1++);
