@@ -29,6 +29,7 @@ import org.yawni.util.LightImmutableList;
  */
 @Experimental
 public class GlossAndExampleUtils {
+  private GlossAndExampleUtils() { }
 
   // for WordNet 3.0, this is never empty
   public static String getDefinitionsChunk(final Synset synset) {
