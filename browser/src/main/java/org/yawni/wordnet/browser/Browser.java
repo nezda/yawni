@@ -97,6 +97,7 @@ class Browser extends JFrame implements Thread.UncaughtExceptionHandler {
   private final JMenu fileMenu;
   private JMenu viewMenu;
   private final JMenu helpMenu;
+  private final int browserNumber;
   private final BrowserPanel browserPanel;
   private final MoveMouseListener browserFrameMouseListener;
   private MoveMouseListener searchWindowMouseListener;
@@ -113,14 +114,15 @@ class Browser extends JFrame implements Thread.UncaughtExceptionHandler {
 
   Browser(int browserNumber) {
     super(Application.getInstance().getName() + " Browser");
+    this.browserNumber = browserNumber;
     // this is the preferred way to set brushMetalRounded
     // http://lists.apple.com/archives/Java-dev/2007/Nov/msg00081.html
     this.getRootPane().putClientProperty("apple.awt.brushMetalLook", Boolean.TRUE);
-    this.setName(super.getName() + "-" + BROWSERS.size());
+    // the name keys the saved window geometry; slot 0 keeps the original key
+    this.setName(getClass().getName() + (browserNumber == 0 ? "" : "-" + browserNumber));
     // ⌾ \u233e APL FUNCTIONAL SYMBOL CIRCLE JOT
     // ⊚ \u229a CIRCLED RING OPERATOR
     // ◎ \u25ce BULLSEYE
-    this.setName(getClass().getName());
     // allows drags to switch OS X Spaces, but also makes whole Window draggable which
     // is weird; discussed here (esp. the comments):
     // https://explodingpixels.wordpress.com/2008/05/03/sexy-swing-app-the-unified-toolbar-now-fully-draggable/
@@ -453,11 +455,20 @@ class Browser extends JFrame implements Thread.UncaughtExceptionHandler {
   private static final Vector<Browser> BROWSERS = new Vector<>();
 
   private static synchronized void newWindow() {
-    final Browser browser = new Browser(BROWSERS.size());
+    // lowest slot not used by an open window (size() would repeat a slot after a close)
+    int slot = 0;
+    while (isSlotInUse(slot)) {
+      slot++;
+    }
+    final Browser browser = new Browser(slot);
     Thread.setDefaultUncaughtExceptionHandler(browser);
     BROWSERS.add(browser);
     PreferencesManager.loadSettings(browser);
     browser.setVisible(true);
+  }
+
+  private static boolean isSlotInUse(final int slot) {
+    return BROWSERS.stream().anyMatch(b -> b.browserNumber == slot);
   }
 
   private static synchronized void quitAction(final Browser thiz) {
