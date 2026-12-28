@@ -541,16 +541,19 @@ public class BrowserPanel extends JPanel {
 
     @Override
     public void actionPerformed(final ActionEvent evt) {
-      final SwingWorker<Void, Void> worker = new SwingWorker<Void, Void>() {
+      // read on the EDT so the text can't change between the click and the lookup
+      final String inputString = BrowserPanel.this.searchField.getText().trim();
+      final SwingWorker<Void, Void> worker = new SwingWorker<>() {
         @Override
         public Void doInBackground() {
-          final String inputString = BrowserPanel.this.searchField.getText().trim();
           Word word = BrowserPanel.this.wordNet().lookupWord(inputString, pos);
           if (word == null) {
             final List<String> forms = wordNet().lookupBaseForms(inputString, pos);
-            assert ! forms.isEmpty() : "searchField contents must have changed";
+            if (forms.isEmpty()) {
+              return null;
+            }
             word = BrowserPanel.this.wordNet().lookupWord(forms.get(0), pos);
-           }
+          }
           if (relationType == null) {
             //FIXME bad form to use stderr
             System.err.println(word);
@@ -590,9 +593,10 @@ public class BrowserPanel extends JPanel {
       Word word = BrowserPanel.this.wordNet().lookupWord(inputString, POS.VERB);
       if (word == null) {
         final List<String> forms = wordNet().lookupBaseForms(inputString, POS.VERB);
-        assert ! forms.isEmpty() : "searchField contents must have changed";
+        if (forms.isEmpty()) {
+          return;
+        }
         word = BrowserPanel.this.wordNet().lookupWord(forms.get(0), POS.VERB);
-        assert ! forms.isEmpty();
       }
       displayVerbFrames(word);
     }
