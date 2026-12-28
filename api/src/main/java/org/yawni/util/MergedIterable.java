@@ -28,7 +28,6 @@ import java.util.Iterator;
  * in each of the provided <em>mutually sortable</em> <em>sorted</em> {@code Iterable}s.
  *
  * <p> TODO add support for {@link java.util.Comparator}s
- * @yawni.internal
  */
 public final class MergedIterable<T extends Object & Comparable<? super T>>
     implements Iterable<T>, Serializable {
@@ -36,6 +35,7 @@ public final class MergedIterable<T extends Object & Comparable<? super T>>
 
   /** Primary factory method so template parameters are deduced. */
   @SafeVarargs
+  @SuppressWarnings("varargs") // ImmutableList.copyOf only reads the array
   public static <T extends Object & Comparable<? super T>>
     Iterable<T> merge(final Iterable<T>... bases) {
       return merge(false, ImmutableList.copyOf(bases));
@@ -49,6 +49,7 @@ public final class MergedIterable<T extends Object & Comparable<? super T>>
 
   /** Validating factory method so template parameters are deduced. */
   @SafeVarargs
+  @SuppressWarnings("varargs") // ImmutableList.copyOf only reads the array
   public static <T extends Object & Comparable<? super T>>
     Iterable<T> merge(final boolean validateSort, final Iterable<T>... bases) {
       return new MergedIterable<>(validateSort, ImmutableList.copyOf(bases));

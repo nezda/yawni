@@ -39,7 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
-import org.yawni.util.LightImmutableList;
+import com.google.common.collect.ImmutableList;
 
 /**
  * An implementation of {@link FileManagerInterface} that reads WordNet data
@@ -514,8 +514,7 @@ final class FileManager implements FileManagerInterface {
    */
   private synchronized CharStream getURLStream(String resourceName) throws IOException {
     resourceName = "dict/" + resourceName;
-    // assume WN dict/ is in the classpath
-    final URL url = getClass().getClassLoader().getResource(resourceName);
+    final URL url = DataResources.find(resourceName);
     if (url == null) {
       log.debug("resourceName: {} not found in classpath", resourceName);
       return null;
@@ -749,12 +748,12 @@ final class FileManager implements FileManagerInterface {
   @Override
   public Iterable<CharSequence> getMatchingLines(final CharSequence target, final String fileName) throws IOException {
     if (target.length() == 0) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
     final boolean fileNameWnRelative = false;
     final CharStream stream = getFileStream(fileName, fileNameWnRelative);
     if (stream == null) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
     // construct q s.t. it precisely preceeds target in sorted order, and leverage
     // feature of binary search returning (-insertion_point - 1) for non-matches

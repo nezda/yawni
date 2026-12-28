@@ -22,32 +22,24 @@
 <body>
 <p> Yawni is a high-performance, pure Java standalone object-oriented interface to the WordNet
     database of lexical and semantic relationships.
-    Here's a simple example of how to use Yawni for XXX (using JUnit
-    to check if the results are what we expect): </p>
+    Here's a simple example that prints the definition of each noun sense of "dog": </p>
 
-<div class="java" align="left">
-<table bgcolor="#ffffff" border="0" cellpadding="3" cellspacing="0">
-   <tbody>
-   <tr>
-     <td align="left" nowrap="nowrap" valign="top">
-       <code>
-       code example...
-       </code>
-     </td>
-   </tr>
-</tbody>
-</table>
-</div>
+<pre>{@code
+WordNet wn = WordNet.getInstance();
+for (Synset synset : wn.lookupSynsets("dog", POS.NOUN)) {
+  System.out.println(synset.getGloss());
+}
+}</pre>
 
 <p> The Yawni API only has a few public classes: </p>
 <ul>
-  <li> {@link WordNet} </li>
-  <li> {@link Word} </li>
-  <li> {@link POS} </li>
-  <li> {@link WordSense} </li>
-  <li> {@link Synset} </li>
-  <li> {@link Relation </li>
-  <li> {@link RelationType} </li>
+  <li> {@link org.yawni.wordnet.WordNet} </li>
+  <li> {@link org.yawni.wordnet.Word} </li>
+  <li> {@link org.yawni.wordnet.POS} </li>
+  <li> {@link org.yawni.wordnet.WordSense} </li>
+  <li> {@link org.yawni.wordnet.Synset} </li>
+  <li> {@link org.yawni.wordnet.Relation}</li>
+  <li> {@link org.yawni.wordnet.RelationType} </li>
 </ul>
 
 </body>

@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Set;
 
 import org.yawni.util.CharSequenceTokenizer;
-import org.yawni.util.LightImmutableList;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ComparisonChain;
 
 /**
@@ -154,8 +154,8 @@ public final class Word implements Comparable<Word>, Iterable<WordSense> {
 
   /**
    * Returns this {@code Word}'s <em>lowercased</em> lemma.  Its 'lemma' is its orthographic
-   * representation, for example "<tt>dog</tt>" or "<tt>get up</tt>"
-   * or "<tt>u.s.a.</tt>".
+   * representation, for example "{@code dog}" or "{@code get up}"
+   * or "{@code u.s.a.}".
    *
    * <p> Note that different senses of this word may have different lemmas - this
    * is the canonical one (e.g., "cd" for "Cd", "CD", "cd").
@@ -180,7 +180,7 @@ public final class Word implements Comparable<Word>, Iterable<WordSense> {
     return getWordCount() > 1;
   }
 
-  // little tricky to implement efficiently once we switch to LightImmutableList
+  // little tricky to implement efficiently once we switch to ImmutableList
   // if we maintain the sometimes-offsets/sometimes-Synsets optimization because somewhat inefficient to store Integer vs int
   // still much smaller than Synset objects, and still prevents "leaks"
 //  public int getSenseCount() {
@@ -213,7 +213,7 @@ public final class Word implements Comparable<Word>, Iterable<WordSense> {
           syns[i] = wordNet.getSynsetAt(getPOS(), synsetOffsets[i]).orElse(null);
           assert syns[i] != null : "null Synset at index "+i+" of "+this;
         }
-        this.synsets = LightImmutableList.of(syns);
+        this.synsets = ImmutableList.copyOf(syns);
       }
       // else assert this.synsets instanceof List<Synset> already
       @SuppressWarnings("unchecked")
@@ -239,8 +239,8 @@ public final class Word implements Comparable<Word>, Iterable<WordSense> {
           this + " null WordSense at senseNumberMinusOne: " + senseNumberMinusOne;
         senseNumberMinusOne++;
       }
-      return LightImmutableList.of(sensesArray);
-//      toReturn = LightImmutableList.of(sensesArray);
+      return ImmutableList.copyOf(sensesArray);
+//      toReturn = ImmutableList.copyOf(sensesArray);
 //      senses = new SoftReference<List<WordSense>>(toReturn);
 //    }
 //    return toReturn;

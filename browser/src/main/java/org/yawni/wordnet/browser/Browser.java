@@ -28,16 +28,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.yawni.wordnet.WordNetInterface.WordNetVersion;
 
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.security.AccessControlException;
-import java.util.Objects;
 import java.util.Vector;
-import javax.imageio.ImageIO;
 import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
 import javax.swing.Action;
@@ -88,7 +85,7 @@ class Browser extends JFrame implements Thread.UncaughtExceptionHandler {
 
   // see if we're Mac OS X; crucial to loading and using the OSXAdapter class
   static final boolean IS_MAC_OS_X = System.getProperty("os.name").toLowerCase().startsWith("mac os x");
-  static final int MENU_MASK = Toolkit.getDefaultToolkit().getMenuShortcutKeyMask();
+  static final int MENU_MASK = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
 
   private final Application app = Application.getInstance();
 
@@ -97,6 +94,7 @@ class Browser extends JFrame implements Thread.UncaughtExceptionHandler {
   private final JMenu fileMenu;
   private JMenu viewMenu;
   private final JMenu helpMenu;
+  private final int browserNumber;
   private final BrowserPanel browserPanel;
   private final MoveMouseListener browserFrameMouseListener;
   private MoveMouseListener searchWindowMouseListener;
@@ -113,14 +111,15 @@ class Browser extends JFrame implements Thread.UncaughtExceptionHandler {
 
   Browser(int browserNumber) {
     super(Application.getInstance().getName() + " Browser");
+    this.browserNumber = browserNumber;
     // this is the preferred way to set brushMetalRounded
     // http://lists.apple.com/archives/Java-dev/2007/Nov/msg00081.html
     this.getRootPane().putClientProperty("apple.awt.brushMetalLook", Boolean.TRUE);
-    this.setName(super.getName() + "-" + BROWSERS.size());
+    // the name keys the saved window geometry; slot 0 keeps the original key
+    this.setName(getClass().getName() + (browserNumber == 0 ? "" : "-" + browserNumber));
     // ⌾ \u233e APL FUNCTIONAL SYMBOL CIRCLE JOT
     // ⊚ \u229a CIRCLED RING OPERATOR
     // ◎ \u25ce BULLSEYE
-    this.setName(getClass().getName());
     // allows drags to switch OS X Spaces, but also makes whole Window draggable which
     // is weird; discussed here (esp. the comments):
     // https://explodingpixels.wordpress.com/2008/05/03/sexy-swing-app-the-unified-toolbar-now-fully-draggable/
@@ -453,11 +452,20 @@ class Browser extends JFrame implements Thread.UncaughtExceptionHandler {
   private static final Vector<Browser> BROWSERS = new Vector<>();
 
   private static synchronized void newWindow() {
-    final Browser browser = new Browser(BROWSERS.size());
+    // lowest slot not used by an open window (size() would repeat a slot after a close)
+    int slot = 0;
+    while (isSlotInUse(slot)) {
+      slot++;
+    }
+    final Browser browser = new Browser(slot);
     Thread.setDefaultUncaughtExceptionHandler(browser);
     BROWSERS.add(browser);
     PreferencesManager.loadSettings(browser);
     browser.setVisible(true);
+  }
+
+  private static boolean isSlotInUse(final int slot) {
+    return BROWSERS.stream().anyMatch(b -> b.browserNumber == slot);
   }
 
   private static synchronized void quitAction(final Browser thiz) {

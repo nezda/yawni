@@ -22,13 +22,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.yawni.util.LightImmutableList;
+import com.google.common.collect.ImmutableList;
 
 /**
  * Utility methods for heuristically parsing WordNet glosses to separate definitions and examples.
- * @yawni.experimental
  */
+@Experimental
 public class GlossAndExampleUtils {
+  private GlossAndExampleUtils() { }
 
   // for WordNet 3.0, this is never empty
   public static String getDefinitionsChunk(final Synset synset) {
@@ -116,9 +117,9 @@ public class GlossAndExampleUtils {
 
   /**
    * Some glosses contain multiple definitions.
-   * @yawni.experimental
    * @see Synset#getGloss()
    */
+  @Experimental
   public static List<String> getDefinitions(final Synset synset) {
     final String sentenceGloss = synset.getGloss();
     final Matcher match = GLOSS_DEFINITIONS_PATTERN.matcher(sentenceGloss);
@@ -134,15 +135,15 @@ public class GlossAndExampleUtils {
         definitions.add(groupText);
       }
     }
-    return LightImmutableList.copyOf(definitions);
+    return ImmutableList.copyOf(definitions);
   }
 
   /**
    * Many glosses contain 1 or more examples; the formatting of a small fraction of the examples is
    * inconsistent.
    * @see Synset#getGloss()
-   * @yawni.experimental
    */
+  @Experimental
   public static List<String> getExamples(final Synset synset) {
     final String sentenceGloss = synset.getGloss();
     final Matcher match = GLOSS_EXAMPLES_PATTERN.matcher(sentenceGloss);
@@ -152,7 +153,7 @@ public class GlossAndExampleUtils {
     }
     final int groupCount = match.groupCount();
     if (groupCount == 0) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
     final List<String> examples = new ArrayList<>(groupCount);
     for (int i = 0; i < groupCount; i++) {
@@ -161,6 +162,6 @@ public class GlossAndExampleUtils {
         examples.add(groupText);
       }
     }
-    return LightImmutableList.copyOf(examples);
+    return ImmutableList.copyOf(examples);
   }
 }

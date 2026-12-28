@@ -226,20 +226,20 @@ public abstract class Relation implements Comparable<Relation> {
 
   @Override
   public String toString() {
-    return new StringBuilder("[").
-      append(getClass().getSimpleName()).
-      //append("Relation").
-      append(' ').
-      append(getType().name()).
-      //append("#").
-      //append(index).
-      append(" from ").
-      //append(source).
-      append(getSource()).
-      //append(" → ").
-      append(" to ").
-      append(getTarget()).
-      append(']').toString();
+    return "[" +
+      getClass().getSimpleName() +
+      //"Relation" +
+      ' ' +
+      getType().name() +
+      //"#" +
+      //index +
+      " from " +
+      //source +
+      getSource() +
+      //" → " +
+      " to " +
+      getTarget() +
+      ']';
   }
 
   @Override
@@ -249,7 +249,7 @@ public abstract class Relation implements Comparable<Relation> {
         .compare(this.sourceOffset, that.sourceOffset)
         .compare(this.sourceRelationIndex, that.sourceRelationIndex)
         .compare(this.sourceIndex, that.sourceIndex)
-        .compare(this.relationTypeOrdinal, that.sourceRelationIndex)
+        .compare(this.relationTypeOrdinal, that.relationTypeOrdinal)
         .result();
   }
 }

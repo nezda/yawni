@@ -66,7 +66,7 @@ public final class BloomFilter<E> extends AbstractSet<E> implements Serializable
    */
   private volatile transient int modCount = 0;
 
-  private static class DefaultHasher implements Hasher {
+  private static class DefaultHasher implements Hasher<Object> {
     private static final long serialVersionUID = 3;
     @Override
     public int hashCode(Object e) {
@@ -74,11 +74,11 @@ public final class BloomFilter<E> extends AbstractSet<E> implements Serializable
     }
   } // end class DefaultHasher
 
-  private static final Hasher DEFAULT_HASHER = new DefaultHasher();
+  private static final Hasher<Object> DEFAULT_HASHER = new DefaultHasher();
 
   private static <E> Hasher<E> hasher() {
     @SuppressWarnings("unchecked")
-    final Hasher<E> hasher = (Hasher<E>)DEFAULT_HASHER;
+    final Hasher<E> hasher = (Hasher<E>) (Hasher<?>) DEFAULT_HASHER;
     return hasher;
   }
 
@@ -117,8 +117,8 @@ public final class BloomFilter<E> extends AbstractSet<E> implements Serializable
   }
 
   /**
-   * Calculates the <tt>false positive probability</tt> of the {@link #contains(Object)}
-   * method returning <tt>true</tt> for an object that had not been inserted into the
+   * Calculates the {@code false positive probability} of the {@link #contains(Object)}
+   * method returning {@code true} for an object that had not been inserted into the
    * Bloom filter.
    *
    * @param hashes   The number of hashing algorithms applied to an element.
@@ -157,8 +157,8 @@ public final class BloomFilter<E> extends AbstractSet<E> implements Serializable
   }
 
   /**
-   * Returns the <tt>false positive probability</tt> of the {@link #contains(Object)}
-   * method returning <tt>true</tt> for an object that had not been inserted into the
+   * Returns the {@code false positive probability} of the {@link #contains(Object)}
+   * method returning {@code true} for an object that had not been inserted into the
    * Bloom filter.
    *
    * @return The false positive probability for membership queries.

@@ -16,11 +16,11 @@
  */
 package org.yawni.wordnet;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
 import static com.google.common.collect.Iterables.isEmpty;
 import static com.google.common.collect.Iterables.size;
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import java.util.*;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -60,41 +60,46 @@ public class WordNetInterfaceTest {
     List<String> results;
     query = "tank";
     results = WN.lookupBaseForms(query, POS.ALL);
-    assertThat(results).containsExactly("tank");
+    assertThat(results).containsExactly("tank").inOrder();
 //    System.err.println("query: "+query+" results: "+results);
     query = "geese";
     results = WN.lookupBaseForms(query, POS.ALL);
 //    System.err.println("query: "+query+" results: "+results);
-    assertThat(results).containsExactly("goose", "geese");
+    assertThat(results).containsExactly("goose", "geese").inOrder();
     query = "mouse";
     results = WN.lookupBaseForms(query, POS.ALL);
 //    System.err.println("query: "+query+" results: "+results);
-    assertThat(results).containsExactly("mouse");
+    assertThat(results).containsExactly("mouse").inOrder();
     // queries with more than 1 baseform
     query = "mice";
     results = WN.lookupBaseForms(query, POS.ALL);
 //    System.err.println("query: "+query+" results: "+results);
-    assertThat(results).containsExactly("mouse", "mice");
+    assertThat(results).containsExactly("mouse", "mice").inOrder();
     query = "wings";
     results = WN.lookupBaseForms(query, POS.ALL);
 //    System.err.println("query: "+query+" results: "+results);
-    assertThat(results).containsExactly("wing", "wings");
+    assertThat(results).containsExactly("wing", "wings").inOrder();
     query = "years";
     results = WN.lookupBaseForms(query, POS.ALL);
 //    System.err.println("query: "+query+" results: "+results);
-    assertThat(results).containsExactly("year", "years");
+    assertThat(results).containsExactly("year", "years").inOrder();
     query = "businessmen";
     results = WN.lookupBaseForms(query, POS.ALL);
 //    System.err.println("query: "+query+" results: "+results);
-    assertThat(results).containsExactly("businessman", "businessmen");
+    assertThat(results).containsExactly("businessman", "businessmen").inOrder();
     query = "men";
     results = WN.lookupBaseForms(query, POS.ALL);
 //    System.err.println("query: "+query+" results: "+results);
-    assertThat(results).containsExactly("man", "men");
+    assertThat(results).containsExactly("man", "men").inOrder();
     query = "was";
     results = WN.lookupBaseForms(query, POS.ALL);
 //    System.err.println("query: "+query+" results: "+results);
-    assertThat(results).containsExactly("WA", "be", "was");
+    assertThat(results).containsExactly("WA", "be", "was").inOrder();
+    // base forms shared by several POS appear once, in first-seen order
+    results = WN.lookupBaseForms("saw", POS.ALL);
+    assertThat(results).containsExactly("saw", "see").inOrder();
+    results = WN.lookupBaseForms("bases", POS.ALL);
+    assertThat(results).containsExactly("basis", "base", "bases").inOrder();
   }
 
   /**
@@ -106,6 +111,12 @@ public class WordNetInterfaceTest {
   @Test(expected=IllegalArgumentException.class)
   public void test_lookupWord() {
     WN.lookupWord("tank", POS.ALL);
+  }
+
+  /** SAT_ADJ has no Bloom filter or data file; expect IAE, not an NPE from the filter lookup. */
+  @Test(expected=IllegalArgumentException.class)
+  public void test_lookupWordSatAdj() {
+    WN.lookupWord("able", POS.SAT_ADJ);
   }
 
   /**
@@ -176,7 +187,7 @@ public class WordNetInterfaceTest {
 
     // basic 8-digit offset query
     // NOTE: leading zero integer literal is octal! (base 8), e.g., 04073208 != 4073208
-    // in fact, 04073208 is not a valid octal number because 8 is not a valid octimal (?) digit
+    // in fact, 04073208 is not a valid octal number because 8 is not a valid octal (?) digit
     assertThat(010).isEqualTo(8);
 
     offset = 4073208;
@@ -250,7 +261,7 @@ public class WordNetInterfaceTest {
       caughtExpectedException = true;
     }
     // this very low offset still returns something
-    assertThat(caughtExpectedException).as("query: ["+query+"] found: "+found).isFalse();
+    assertWithMessage("query: ["+query+"] found: "+found).that(caughtExpectedException).isFalse();
     assertThat(found).isEmpty();
 
     // lexname query
@@ -349,6 +360,14 @@ public class WordNetInterfaceTest {
       offset = 4073208;
       query = String.format("?POS=n&offset=%08d", offset);
 //      System.err.println("query: "+query);
+      result = WN.wordSenses(query);
+      assertThat(isEmpty(result)).isFalse();
+      for (final WordSense wordSense : result) {
+        assertThat(wordSense.getSynset().getOffset()).isEqualTo(offset);
+      }
+
+      // 9-digit POS + offset query, as supported by synsets()
+      query = "?offset=1" + String.format("%08d", offset);
       result = WN.wordSenses(query);
       assertThat(isEmpty(result)).isFalse();
       for (final WordSense wordSense : result) {

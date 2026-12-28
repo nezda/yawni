@@ -20,6 +20,7 @@ import com.google.common.base.Function;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import static com.google.common.collect.Iterables.transform;
 import static com.google.common.collect.Iterables.concat;
 import com.google.common.collect.Maps;
@@ -28,9 +29,8 @@ import com.google.common.io.Closeables;
 import java.io.BufferedInputStream;
 import org.yawni.util.cache.Cache;
 import static org.yawni.util.MergedIterable.merge;
-import static org.yawni.util.Utils.uniq;
 import org.yawni.util.CharSequences;
-import org.yawni.util.LightImmutableList;
+import com.google.common.collect.ImmutableList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,13 +40,14 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.net.URL;
 import java.net.URLConnection;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.yawni.util.EnumAliases;
@@ -57,7 +58,7 @@ import org.yawni.wordnet.WordSense.AdjPosition;
 
 /**
  * An implementation of {@code WordNetInterface} that retrieves objects from the text files in the WordNet distribution
- * directory (typically <tt><em>$WNHOME</em>/dict/</tt>), or from a properly organized jar file containing it;
+ * directory (typically <code><em>$WNHOME</em>/dict/</code>), or from a properly organized jar file containing it;
  * typical users will use {@link WordNet#getInstance()} to get the canonical instance of this
  * class.
  *
@@ -148,9 +149,10 @@ public final class WordNet implements WordNetInterface {
   //
   // Entity lookup caching
   //
-  static final int DEFAULT_CACHE_CAPACITY = 10000;//100000;
-  private final Cache<DatabaseKey, Object> synsetCache = Caches.withCapacity(DEFAULT_CACHE_CAPACITY);
-  // single cache which uses 2 kinds kinds of keys (keeps utilization high)
+  static final int DEFAULT_CACHE_CAPACITY = 10_000;//100_000;
+  // > 117k synsets in WordNet 3.x: a smaller LRU gets 0% hits on full scans (each scan re-parses everything); soft refs keep it OOM-safe
+  private final Cache<DatabaseKey, Object> synsetCache = Caches.withCapacity(150_000);
+  // single cache which uses 2 kinds of keys (keeps utilization high)
   // - POSOffsetDatabaseKey (getIndexWordAt direct-hit cache) and StringPOSDatabaseKey (lookupWord query cache)
   private final Cache<DatabaseKey, Object> indexWordCache = Caches.withCapacity(DEFAULT_CACHE_CAPACITY);
 
@@ -388,8 +390,13 @@ public final class WordNet implements WordNetInterface {
     } else {
       getSynsetAtCacheMiss++;
       cacheDebug(synsetCache);
+      // negative offsets and offsets past EOF have no line
+      final String line = offset < 0 ? null : getSynsetLineAt(pos, offset);
+      if (line == null) {
+        return Optional.empty();
+      }
       try {
-        synset = new Synset(getSynsetLineAt(pos, offset), this);
+        synset = new Synset(line, this);
         synsetCache.put(cacheKey, synset);
       } catch (IllegalArgumentException iae) {
         synset = null;
@@ -427,10 +434,10 @@ public final class WordNet implements WordNetInterface {
     }
   }
 
-  // look in classpath for filters
+  // look in the data jar for filters
   private static BloomFilter<CharSequence> getResource(final String resourceName) {
     try {
-      final URL url = WordNet.class.getClassLoader().getResource(resourceName);
+      final URL url = DataResources.find(resourceName);
       if (url == null) {
         log.info("resourceName: {} not found!", resourceName);
         return null;
@@ -451,17 +458,14 @@ public final class WordNet implements WordNetInterface {
   }
 
   private boolean maybeDefined(final CharSequence lemma, final POS pos) {
-    if (INDEX_DATA_FILTERS.isEmpty()) {
-      return true;
-    }
-    return INDEX_DATA_FILTERS.get(pos).contains(lemma);
+    // no filter (e.g., SAT_ADJ, or filters not on classpath) means "maybe"
+    final BloomFilter<CharSequence> filter = INDEX_DATA_FILTERS.get(pos);
+    return filter == null || filter.contains(lemma);
   }
 
   private boolean maybeException(final CharSequence lemma, final POS pos) {
-    if (EXCEPTIONS_FILTERS.isEmpty()) {
-      return true;
-    }
-    return EXCEPTIONS_FILTERS.get(pos).contains(lemma);
+    final BloomFilter<CharSequence> filter = EXCEPTIONS_FILTERS.get(pos);
+    return filter == null || filter.contains(lemma);
   }
 
   private static final Object NULL_INDEX_WORD = new Object();
@@ -507,7 +511,8 @@ public final class WordNet implements WordNetInterface {
   @Override
   public List<String> lookupBaseForms(final String someString, final POS pos) {
     if (pos == POS.ALL) {
-      return LightImmutableList.copyOf(uniq(merge(
+      // base forms can repeat across POS; keep first-seen (POS, then Morphy priority) order
+      return ImmutableList.copyOf(ImmutableSet.copyOf(concat(
         lookupBaseForms(someString, POS.NOUN),
         lookupBaseForms(someString, POS.VERB),
         lookupBaseForms(someString, POS.ADJ),
@@ -520,11 +525,11 @@ public final class WordNet implements WordNetInterface {
   @Override
   public List<Synset> lookupSynsets(final String someString, final POS pos) {
     if (pos == POS.ALL) {
-      return LightImmutableList.copyOf(uniq(merge(
+      return ImmutableList.copyOf(concat(
         lookupSynsets(someString, POS.NOUN),
         lookupSynsets(someString, POS.VERB),
         lookupSynsets(someString, POS.ADJ),
-        lookupSynsets(someString, POS.ADV))));
+        lookupSynsets(someString, POS.ADV)));
     } else {
       return doLookupSynsets(someString, pos);
     }
@@ -532,43 +537,40 @@ public final class WordNet implements WordNetInterface {
 
   private List<Synset> doLookupSynsets(final String someString, final POS pos) {
     checkValidPOS(pos, "by doLookupSynsets()");
-    final LightImmutableList<String> morphs = morphy.morphstr(someString, pos);
+    final ImmutableList<String> morphs = morphy.morphstr(someString, pos);
     if (morphs.isEmpty()) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
     // 0. if we have morphs, we will usually have syns
     // 1. get all the Words (usually 1, except for exceptional forms (e.g., 'geese'))
     // 2. merge all their Synsets
-    final ArrayList<Synset> syns = new ArrayList<>();
-    int morphNum = -1;
+    // a Set: several morphs (e.g., "aa", "AA") can resolve to the same Word
+    final Set<Synset> syns = new LinkedHashSet<>();
     for (final String lemma : morphs) {
-      morphNum++;
       final Word word = this.lookupWord(lemma, pos);
       if (word == null) {
         // some morphstr() values will not be defined words (lemmas).
         continue;
       }
-      syns.ensureCapacity(syns.size() + word.getSynsets().size());
       syns.addAll(word.getSynsets());
     }
     // sometimes all morphstr() values will be generated and undefined for this POS
     // FIXME annoying that morphy sometimes returns undefined variants
     if (! morphs.isEmpty() && syns.isEmpty()) {
       //log.log(Level.WARNING, "no syns for \""+someString+"\" morphs: "+morphs+" "+pos);
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
-    // TODO dedup this ?
-    return LightImmutableList.copyOf(syns);
+    return ImmutableList.copyOf(syns);
   }
 
   @Override
   public List<WordSense> lookupWordSenses(final String someString, final POS pos) {
     if (pos == POS.ALL) {
-      return LightImmutableList.copyOf(uniq(merge(
+      return ImmutableList.copyOf(concat(
         lookupWordSenses(someString, POS.NOUN),
         lookupWordSenses(someString, POS.VERB),
         lookupWordSenses(someString, POS.ADJ),
-        lookupWordSenses(someString, POS.ADV))));
+        lookupWordSenses(someString, POS.ADV)));
     } else {
       return doLookupWordSenses(someString, pos);
     }
@@ -577,33 +579,29 @@ public final class WordNet implements WordNetInterface {
   // FIXME refactor! this is copy paste from doLookupSynsets ; however, code is really short
   private List<WordSense> doLookupWordSenses(final String someString, final POS pos) {
     checkValidPOS(pos, "by doLookupWordSenses()");
-    final LightImmutableList<String> morphs = morphy.morphstr(someString, pos);
+    final ImmutableList<String> morphs = morphy.morphstr(someString, pos);
     if (morphs.isEmpty()) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
     // 0. if we have morphs, we will usually have syns
     // 1. get all the Words (usually 1, except for exceptional forms (e.g., 'geese'))
     // 2. merge all their Synsets
-    final ArrayList<WordSense> wordSenses = new ArrayList<>();
-    int morphNum = -1;
+    final Set<WordSense> wordSenses = new LinkedHashSet<>();
     for (final String lemma : morphs) {
-      morphNum++;
       final Word word = this.lookupWord(lemma, pos);
       if (word == null) {
         // some morphstr() values will not be defined words (lemmas).
         continue;
       }
-      wordSenses.ensureCapacity(wordSenses.size() + word.getSynsets().size());
       wordSenses.addAll(word.getWordSenses());
     }
     // sometimes all morphstr() values will be generated and undefined for this POS
     // FIXME annoying that morphy sometimes returns undefined variants
     if (! morphs.isEmpty() && wordSenses.isEmpty()) {
       //log.log(Level.WARNING, "no syns for \""+someString+"\" morphs: "+morphs+" "+pos);
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
-    // TODO dedup this ?
-    return LightImmutableList.copyOf(wordSenses);
+    return ImmutableList.copyOf(wordSenses);
   }
 
   @Override
@@ -632,7 +630,7 @@ public final class WordNet implements WordNetInterface {
         if (cmdToValue.containsKey(Command.OFFSET)) {
           final int offset = Integer.parseInt(cmdToValue.get(Command.OFFSET));
           final Optional<Synset> synset = getSynsetAt(pos, offset);
-          return synset.map(LightImmutableList::of).orElse(LightImmutableList.of());
+          return synset.map(ImmutableList::of).orElse(ImmutableList.of());
         } else if (cmdToValue.containsKey(Command.WORD)) {
           final String someString = cmdToValue.get(Command.WORD);
           return lookupSynsets(someString, pos);
@@ -650,6 +648,10 @@ public final class WordNet implements WordNetInterface {
   @Override
   public Iterable<WordSense> wordSenses(final String query) {
     final EnumMap<Command, String> cmdToValue = Command.getCmdToValue(query);
+    if (cmdToValue.containsKey(Command.OFFSET)) {
+      // hack: if 9 digit offset in cmdToValue, inserts implied Command.POS
+      Command.OFFSET.act(cmdToValue, this);
+    }
     if (cmdToValue.size() == 1) {
       if (cmdToValue.containsKey(Command.POS)) {
         final POS pos = POS.valueOf(cmdToValue.get(Command.POS));
@@ -668,7 +670,7 @@ public final class WordNet implements WordNetInterface {
         if (cmdToValue.containsKey(Command.OFFSET)) {
           final int offset = Integer.parseInt(cmdToValue.get(Command.OFFSET));
           final Optional<Synset> synset = getSynsetAt(pos, offset);
-          return synset.map(syn -> ((Iterable<WordSense>)syn)).orElse(LightImmutableList.of());
+          return synset.map(syn -> ((Iterable<WordSense>)syn)).orElse(ImmutableList.of());
         } else if (cmdToValue.containsKey(Command.WORD)) {
           final String someString = cmdToValue.get(Command.WORD);
           return lookupWordSenses(someString, pos);
@@ -678,24 +680,24 @@ public final class WordNet implements WordNetInterface {
     throw new IllegalArgumentException("unsatisfiable query "+query);
   }
 
-  private final Cache<DatabaseKey, LightImmutableList<String>> exceptionsCache = Caches.withCapacity(DEFAULT_CACHE_CAPACITY);
+  private final Cache<DatabaseKey, ImmutableList<String>> exceptionsCache = Caches.withCapacity(DEFAULT_CACHE_CAPACITY);
 
   /**
    * <em>looks up</em> word in the appropriate <em>exc</em>eptions file for the given {@code pos}.
-   * The exception list files, <tt>pos</tt>.<em>exc</em> , are used to help the morphological
+   * The exception list files, {@code pos}.<em>exc</em> , are used to help the morphological
    * processor find base forms from irregular inflections.
    * <strong>NOTE: The first entry is the exceptional word itself (e.g., for "geese", it's "geese")</strong>.
    * Port of {@code morph.c exc_lookup()}
    * @see <a href="https://wordnet.princeton.edu/documentation/morphy7wn#sect3">
    *   https://wordnet.princeton.edu/documentation/morphy7wn#sect3</a>
    */
-  LightImmutableList<String> getExceptions(final CharSequence someString, final POS pos) {
+  ImmutableList<String> getExceptions(final CharSequence someString, final POS pos) {
     checkValidPOS(pos, "by getExceptions()");
     if (! maybeException(someString, pos)) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
     final DatabaseKey cacheKey = new StringPOSDatabaseKey(someString, pos);
-    final LightImmutableList<String> cached = exceptionsCache.get(cacheKey);
+    final ImmutableList<String> cached = exceptionsCache.get(cacheKey);
     if (cached != null) {
       return cached;
     }
@@ -708,17 +710,17 @@ public final class WordNet implements WordNetInterface {
       final int offset = fileManager.getIndexedLinePointer(someString, fileName);
       if (offset >= 0) {
         final String line = fileManager.readLineAt(offset, fileName);
-        final LightImmutableList<String> toReturn = LightImmutableList.copyOf(new StringTokenizer(line, " "));
+        final ImmutableList<String> toReturn = ImmutableList.copyOf(new StringTokenizer(line, " "));
         assert toReturn.size() >= 2;
         exceptionsCache.put(cacheKey, toReturn);
         return toReturn;
       } else {
-        exceptionsCache.put(cacheKey, LightImmutableList.of());
+        exceptionsCache.put(cacheKey, ImmutableList.of());
       }
     } catch (IOException ioe) {
       throw new RuntimeException(ioe);
     }
-    return LightImmutableList.of();
+    return ImmutableList.of();
   }
 
   /**
@@ -1277,7 +1279,7 @@ public final class WordNet implements WordNetInterface {
           return endOfData();
         }
         nextOffset = fileManager.getNextLinePointer(nextOffset, fileName);
-        final LightImmutableList<String> toReturn = LightImmutableList.of(line.split(" "));
+        final ImmutableList<String> toReturn = ImmutableList.copyOf(line.split(" "));
         assert toReturn.size() >= 2;
         return toReturn;
       } catch (IOException ioe) {

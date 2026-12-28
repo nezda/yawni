@@ -1,4 +1,4 @@
-maven 3.8.1
-java adoptopenjdk-8.0.322+6
+maven 3.9.11
+java zulu-21.42.19
 sbt 1.2.7
 scala 2.12.15

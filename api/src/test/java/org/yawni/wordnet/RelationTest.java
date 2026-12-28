@@ -28,7 +28,8 @@ import java.util.Set;
 import org.junit.BeforeClass;
 import org.junit.Ignore;
 import org.junit.Test;
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import org.yawni.util.Utils;
 import org.yawni.wordnet.WordNetInterface.WordNetVersion;
@@ -266,7 +267,7 @@ public class RelationTest {
     switch (VERSION) {
       case WN30:
         assertThat(turn1VGTargets).hasSize(2);
-        assertThat(turn1VGTargets).contains(turn4.getSynset(), turn19.getSynset());
+        assertThat(turn1VGTargets).containsAtLeast(turn4.getSynset(), turn19.getSynset());
       break;
     }
 
@@ -278,7 +279,7 @@ public class RelationTest {
     final List<RelationArgument> make7VGs = make7.getSynset().getRelationTargets(RelationType.VERB_GROUP);
     switch (VERSION) {
       case WN30:
-        assertThat(make7VGs).contains(make43.getSynset(), make44.getSynset());
+        assertThat(make7VGs).containsAtLeast(make43.getSynset(), make44.getSynset());
         break;
     }
   }
@@ -397,6 +398,14 @@ public class RelationTest {
 //          assertThat(relation.getTarget()).isInstanceOf(Synset.class);
         }
       }
+      for (final LexicalRelation relation : synset.getLexicalRelations()) {
+        assertThat(relation.isLexical()).isTrue();
+      }
+      for (final WordSense sense : synset) {
+        for (final LexicalRelation relation : sense.getLexicalRelations()) {
+          assertThat(relation.isLexical()).isTrue();
+        }
+      }
     }
     //System.err.printf("foundLexicalRelations.size(): %d expectedLexicalRelations.size(): %d\n",
     //  foundLexicalRelations.size(), expectedLexicalRelations.size());
@@ -417,10 +426,40 @@ public class RelationTest {
         assertThat(relation.isSemantic()).isTrue();
         assertThat(relation.getType().isSemantic()).isTrue(); // msg: "! isSemantic(): "+relation
       }
+      for (final WordSense sense : synset) {
+        for (final SemanticRelation relation : sense.getSemanticRelations()) {
+          assertThat(relation.isSemantic()).isTrue();
+        }
+      }
     }
   }
 
-  @Ignore // not working yet - cycles?
+  @Test
+  public void testAppliesTo() {
+    assertThat(RelationType.INSTANCE_HYPERNYM.appliesTo(POS.NOUN)).isTrue();
+    assertThat(RelationType.ENTAILMENT.appliesTo(POS.VERB)).isTrue();
+    assertThat(RelationType.SIMILAR_TO.appliesTo(POS.ADJ)).isTrue();
+    assertThat(RelationType.DERIVED.appliesTo(POS.ADV)).isTrue();
+    assertThat(RelationType.INSTANCE_HYPERNYM.appliesTo(POS.VERB)).isFalse();
+  }
+
+  @Test(timeout = 30_000)
+  public void testDistance() {
+    final Synset tiger = WN.lookupWord("tiger", POS.NOUN).getSense(1).getSynset();
+    final Synset parent = tiger.getSemanticRelationTargets(RelationType.HYPERNYM).findFirst().orElseThrow();
+    final Synset grandparent = parent.getSemanticRelationTargets(RelationType.HYPERNYM).findFirst().orElseThrow();
+    assertThat(Utils.distance(tiger, tiger)).isEqualTo(0);
+    assertThat(Utils.distance(tiger, parent)).isEqualTo(1);
+    assertThat(Utils.distance(tiger, grandparent)).isEqualTo(2);
+    int i = 0;
+    for (final Synset synset : WN.synsets(POS.NOUN)) {
+      if (i++ % 1_000 == 0) {
+        // value is incidental; the point is touching many distinct sources within the timeout
+        assertWithMessage(synset.toString()).that(Utils.depth(synset)).isAtLeast(0);
+      }
+    }
+  }
+
   @Test
   public void shortestPaths() {
     final Stopwatch stopwatch = Stopwatch.createStarted();
@@ -429,16 +468,15 @@ public class RelationTest {
     final int actualTigerDepth = Utils.depth(tiger);
     final int actualKingDepth = Utils.depth(king);
     final Synset expectedLcs = WN.getSynsetAt(POS.NOUN, 7846).orElse(null);
-    System.err.println("tiger: "+tiger+" depth: "+Utils.depth(tiger)); // depth: 3
-    System.err.println("king: "+king+" depth: "+Utils.depth(king)); // depth: 5
+    System.err.println("tiger: "+tiger+" depth: "+Utils.depth(tiger)); // depth: 4
+    System.err.println("king: "+king+" depth: "+Utils.depth(king)); // depth: 6
     stopwatch.stop();
     System.err.println("lookups took: "+stopwatch);
     stopwatch.reset().start();
     final Synset actualLcs = Utils.getLeastCommonSubsumer(tiger, king);
-    assertThat(actualTigerDepth).isEqualTo(3);
-    assertThat(actualKingDepth).isEqualTo(5);
-    assertThat(actualLcs.equals(expectedLcs))
-        .as("actualLcs: "+actualLcs+" expectedLcs: "+expectedLcs).isFalse();
+    assertThat(actualTigerDepth).isEqualTo(4);
+    assertThat(actualKingDepth).isEqualTo(6);
+    assertWithMessage("actualLcs: "+actualLcs+" expectedLcs: "+expectedLcs).that(actualLcs.equals(expectedLcs)).isTrue();
     System.err.println("getLeastCommonSubsumer took: "+stopwatch);
   }
 }

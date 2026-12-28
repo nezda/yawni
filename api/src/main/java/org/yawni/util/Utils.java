@@ -16,21 +16,11 @@
  */
 package org.yawni.util;
 
-import com.google.common.base.Stopwatch;
-import com.google.common.base.Suppliers;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
-import com.google.common.collect.HashMultiset;
-import com.google.common.collect.ImmutableListMultimap;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
-import com.google.common.collect.ListMultimap;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Multiset;
-import com.google.common.collect.Sets;
-import com.google.common.collect.Streams;
-import com.google.common.primitives.Ints;
 
+import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
@@ -40,20 +30,15 @@ import java.util.List;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
-import java.util.PriorityQueue;
-import java.util.Set;
-import java.util.function.Supplier;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-import org.yawni.wordnet.POS;
 import org.yawni.wordnet.Relation;
 import org.yawni.wordnet.RelationType;
 import org.yawni.wordnet.Synset;
-import org.yawni.wordnet.WordNet;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.collect.ImmutableList.toImmutableList;
-import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 /**
  * Predicates and functions for {@code Iterable}s and {@code List}s.
@@ -310,14 +295,6 @@ public class Utils {
   }
 
   /**
-   * @return the last item from {@code list} if it is not empty, or {@code null}
-   */
-  @Deprecated // use com.google.common.collect.Iterables.getLast
-  public static <T> T last(final List<T> list) {
-    return Iterables.getLast(list, null);
-  }
-
-  /**
    * Lazy initialization idiom for adding non-null {@code item} to
    * list, creating list if it is {@code null}.
    */
@@ -331,98 +308,50 @@ public class Utils {
     return list;
   }
 
-  static class Counted<T> implements Comparable<Counted<T>> {
-    public final T item;
-    public final int count;
-
-    Counted(final T item, final int count) {
-      this.item = item;
-      this.count = count;
+  /**
+   * Breadth-first search over {@code HYPERNYM}/{@code HYPONYM} (and instance) links; stops at the
+   * first {@code Synset} matching {@code goal}.
+   *
+   * @return path from {@code source} (excluded) to the match (included); empty if {@code source}
+   * itself matches; {@code null} if nothing matches
+   */
+  private static List<Synset> shortestPathTo(Synset source, Predicate<Synset> goal) {
+    if (goal.test(source)) {
+      return ImmutableList.of();
     }
-
-    @Override
-    public int compareTo(final Counted<T> that) {
-      return Ints.compare(this.count, that.count);
-    }
-  }
-
-  public static ListMultimap<Synset, Synset> dijkstraPath(Synset source) {
-    // standard algorithm copy/ported from https://github.com/gengoai/hermes/blob/987e7a05f9919476a86ce0af3d527a18fae8336c/wordnet/src/main/java/com/gengoai/hermes/wordnet/WordNet.java#L109
-    //    Counter<Synset> dist = Counters.newCounter();
-    WordNet wordNet = WordNet.getInstance();
-    Multiset<Synset> dist = HashMultiset.create();
-    Map<Synset, Synset> previous = new HashMap<>();
-    Set<Synset> visited = Sets.<Synset>newHashSet(source);
-    assert visited.size() == 1;
-
-    for (Synset other : wordNet.synsets(source.getPOS())) {
-      if (!other.equals(source)) {
-        dist.setCount(other, Integer.MAX_VALUE);
-        previous.put(other, null);
-      }
-    }
-
-    PriorityQueue<Counted<Synset>> queue = new PriorityQueue<>();
-    queue.add(new Counted<>(source, 0));
-
+    final Map<Synset, Synset> previous = new HashMap<>();
+    previous.put(source, null);
+    final Deque<Synset> queue = new ArrayDeque<>();
+    queue.add(source);
     while (!queue.isEmpty()) {
-      Counted<Synset> next = queue.remove();
-
-      Synset synset = next.item;
-      visited.add(synset);
-
-      Iterable<Synset> neighbors = Stream.of(
+      final Synset synset = queue.remove();
+      final Iterable<Synset> neighbors = Stream.of(
               synset.getSemanticRelationTargets(RelationType.HYPERNYM),
               synset.getSemanticRelationTargets(RelationType.INSTANCE_HYPERNYM),
               synset.getSemanticRelationTargets(RelationType.HYPONYM),
               synset.getSemanticRelationTargets(RelationType.INSTANCE_HYPONYM)
       ).flatMap(s -> s).collect(toImmutableList());
-
       for (Synset neighbor : neighbors) {
-        final int alt = dist.count(synset);
-        if (alt != Integer.MAX_VALUE && (alt + 1) < dist.count(neighbor)) {
-          dist.setCount(neighbor, alt + 1);
-          previous.put(neighbor, synset);
+        if (previous.containsKey(neighbor)) {
+          continue;
         }
-        if (!visited.contains(neighbor)) {
-          queue.add(new Counted<>(neighbor, alt));
+        previous.put(neighbor, synset);
+        if (goal.test(neighbor)) {
+          final LinkedList<Synset> path = new LinkedList<>();
+          for (Synset s = neighbor; s != source; s = previous.get(s)) {
+            path.addFirst(s);
+          }
+          return path;
         }
+        queue.add(neighbor);
       }
     }
-
-    final ImmutableListMultimap.Builder<Synset, Synset> path = ImmutableListMultimap.builder();
-    for (Synset other : wordNet.synsets(source.getPOS())) {
-      if (other.equals(source) || dist.count(other) == Integer.MAX_VALUE) {
-        continue;
-      }
-
-      Deque<Synset> stack = new LinkedList<>();
-      Synset u = other;
-      while (u != null && previous.containsKey(u)) {
-        stack.push(u);
-        u = previous.get(u);
-      }
-      while (!stack.isEmpty()) {
-        Synset to = stack.pop();
-        path.put(other, to);
-      }
-    }
-
-    return path.build();
+    return null;
   }
 
-  private static final LoadingCache<Synset, ListMultimap<Synset, Synset>> shortestPathCache =
-      CacheBuilder.newBuilder().maximumSize(200_000)
-          .build(CacheLoader.from(
-              input -> input == null
-                  ? null
-                  : dijkstraPath(input)
-              ));
-
   private static List<Synset> shortestPath(Synset synset1, Synset synset2) {
-    return shortestPathCache
-            .getUnchecked(synset1)
-            .get(synset2);
+    final List<Synset> path = shortestPathTo(synset1, synset2::equals);
+    return path == null ? ImmutableList.of() : path;
   }
 
   /**
@@ -441,30 +370,15 @@ public class Utils {
     List<Synset> path = shortestPath(synset1, synset2);
     return path.isEmpty()
         ? Integer.MAX_VALUE
-        : path.size() - 1;
+        : path.size();
   }
 
-  private static final Supplier<Set<Synset>> ROOT_CACHE =
-      Suppliers.memoize(Utils::findRoots);
-
-  /**
-   * Find the "root" {@code Synset}s: those with no {@link RelationType#HYPERNYM} or
-   * {@link RelationType#INSTANCE_HYPERNYM}.
-   */
-  public static Set<Synset> findRoots() {
-    final Stopwatch stopwatch = Stopwatch.createStarted();
-    try {
-      return Streams.stream(WordNet.getInstance().synsets(POS.ALL))
-          .filter(synset -> synset.getRelations().stream()
-              .filter(Relation::isSemantic)
-              .noneMatch(relation ->
-                  relation.getType() == RelationType.HYPERNYM ||
-                      relation.getType() == RelationType.INSTANCE_HYPERNYM))
-          .collect(toImmutableSet());
-    } finally {
-      stopwatch.stop();
-      System.err.println("findRoots took "+stopwatch);
-    }
+  private static boolean isRoot(Synset synset) {
+    return synset.getRelations().stream()
+        .filter(Relation::isSemantic)
+        .noneMatch(relation ->
+            relation.getType() == RelationType.HYPERNYM ||
+                relation.getType() == RelationType.INSTANCE_HYPERNYM);
   }
 
   /**
@@ -472,9 +386,8 @@ public class Utils {
    * {@link RelationType#HYPERNYM} or {@link RelationType#INSTANCE_HYPERNYM}
    */
   public static int depth(Synset synset) {
-    return ROOT_CACHE.get().stream()
-        .mapToInt(root -> distance(synset, root))
-        .min().orElse(-1);
+    final List<Synset> path = shortestPathTo(synset, Utils::isRoot);
+    return path == null ? Integer.MAX_VALUE : path.size();
   }
 
   /**
@@ -493,19 +406,13 @@ public class Utils {
       return synset1;
     }
 
-    Stopwatch stopwatch = Stopwatch.createStarted();
     List<Synset> path = shortestPath(synset1, synset2);
-    stopwatch.stop();
-    System.err.println("  shortestPath took "+stopwatch);
     if (path.isEmpty()) {
       return null;
     }
 
-    stopwatch.reset().start();
     int node1Height = Utils.depth(synset1);
     int node2Height = Utils.depth(synset2);
-//    stopwatch.stop();
-//    System.err.println("  depth finding took "+stopwatch);
     int minHeight = Math.min(node1Height, node2Height);
     int maxHeight = Integer.MIN_VALUE;
     Synset lcs = null;

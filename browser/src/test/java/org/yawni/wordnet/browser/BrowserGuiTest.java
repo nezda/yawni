@@ -16,34 +16,37 @@
  */
 package org.yawni.wordnet.browser;
 
+import java.awt.GraphicsEnvironment;
 import java.awt.event.KeyEvent;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.text.JTextComponent;
-import org.fest.swing.annotation.GUITest;
-import org.fest.swing.annotation.RunsInEDT;
-import org.fest.swing.edt.FailOnThreadViolationRepaintManager;
-import org.fest.swing.edt.GuiActionRunner;
-import org.fest.swing.edt.GuiQuery;
+import org.assertj.swing.annotation.GUITest;
+import org.assertj.swing.annotation.RunsInEDT;
+import org.assertj.swing.edt.FailOnThreadViolationRepaintManager;
+import org.assertj.swing.edt.GuiActionRunner;
+import org.assertj.swing.edt.GuiQuery;
 import org.junit.Test;
-import org.fest.swing.fixture.FrameFixture;
-import org.fest.swing.fixture.JButtonFixture;
-import org.fest.swing.fixture.JLabelFixture;
-import org.fest.swing.fixture.JPopupMenuFixture;
-import org.fest.swing.fixture.JTextComponentFixture;
+import org.assertj.swing.fixture.FrameFixture;
+import org.assertj.swing.fixture.JButtonFixture;
+import org.assertj.swing.fixture.JLabelFixture;
+import org.assertj.swing.fixture.JPopupMenuFixture;
+import org.assertj.swing.fixture.JTextComponentFixture;
 import org.junit.After;
+import org.junit.Assume;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Ignore;
-import static org.fest.assertions.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 
-@Ignore
-public class BrowserFESTTest {
+public class BrowserGuiTest {
   private FrameFixture window;
   private Browser browser;
 
   @BeforeClass
   public static void setUpOnce() {
+    Assume.assumeTrue("GUI tests are opt-in: -Dyawni.guiTests=true", Boolean.getBoolean("yawni.guiTests"));
+    Assume.assumeFalse("needs a display", GraphicsEnvironment.isHeadless());
     FailOnThreadViolationRepaintManager.install();
   }
 
@@ -80,8 +83,8 @@ public class BrowserFESTTest {
     final JLabelFixture textPrompt = window.label("textPrompt");
     final JTextComponentFixture resultEditorPane = window.textBox("resultEditorPane");
     final JTextComponentFixture searchField = window.textBox("searchField");
-    final JTextComponent searchFieldComponent = searchField.component();
-    final JTextComponent resultEditorPaneComponent = resultEditorPane.component();
+    final JTextComponent searchFieldComponent = searchField.target();
+    final JTextComponent resultEditorPaneComponent = resultEditorPane.target();
     textPrompt.requireVisible();
     for (int i = 0; i < 3; i++) {
       searchField.enterText("kitten").pressAndReleaseKeys(KeyEvent.VK_ENTER);
@@ -127,7 +130,7 @@ public class BrowserFESTTest {
   @Test
   public void kittenKeyboardTest() {
     final JTextComponentFixture searchField = window.textBox("searchField");
-    final JTextComponent searchFieldComponent = searchField.component();
+    final JTextComponent searchFieldComponent = searchField.target();
     assertThat(searchFieldComponent).isNotNull();
     searchField.requireFocused(); // defaults to focused
 //    searchField.focus().requireFocused();
@@ -139,29 +142,29 @@ public class BrowserFESTTest {
     nounButton.requireFocused();
     // triggers Noun RelationTypeComboBox to show JPopupMenu
     nounButton.pressAndReleaseKeys(KeyEvent.VK_ENTER);
-    // key stroke goes to popup
-    window.robot.type('s');
+    // keystroke goes to popup
+    window.robot().type('s');
 
     // only need popup to verify correctness
-    final JPopupMenu popupMenu = nounButton.component().getComponentPopupMenu();
+    final JPopupMenu popupMenu = nounButton.target().getComponentPopupMenu();
     assertThat(popupMenu).isNotNull();
-    final JPopupMenuFixture popup = new JPopupMenuFixture(window.robot, popupMenu);
-    window.robot.waitForIdle();
+    final JPopupMenuFixture popup = new JPopupMenuFixture(window.robot(), popupMenu);
+    window.robot().waitForIdle();
     popup.requireVisible();
-    final JMenuItem sensesItem = popup.menuItemWithPath("Senses").component();
+    final JMenuItem sensesItem = popup.menuItemWithPath("Senses").target();
     assertThat(sensesItem.isArmed()).isTrue();
     assertThat(sensesItem.hasFocus()).isFalse();
 //    assertThat(sensesItem.isSelected()).isFalse();
     
-    assertThat(popup.menuItemWithPath("Derivationally related forms").component().isArmed()).isFalse();
+    assertThat(popup.menuItemWithPath("Derivationally related forms").target().isArmed()).isFalse();
 
-    // key stroke goes to popup
-    window.robot.type('s');
-    window.robot.type('e');
+    // keystroke goes to popup
+    window.robot().type('s');
+    window.robot().type('e');
     assertThat(sensesItem.isArmed()).isTrue();
 
     // hit enter
-    window.robot.pressAndReleaseKeys(KeyEvent.VK_ENTER);
+    window.robot().pressAndReleaseKeys(KeyEvent.VK_ENTER);
     window.label("statusLabel").requireText("Synonyms search for noun \"kitten\"");
   }
 
@@ -174,9 +177,9 @@ public class BrowserFESTTest {
     window.label("statusLabel").requireText(overviewFor("puppy"));
     // triggers Noun RelationTypeComboBox to show JPopupMenu
     window.button("RelationTypeComboBox::Noun").click();
-//    final JPopupMenu popupMenu = window.button("RelationTypeComboBox::Noun").component().getComponentPopupMenu();
+//    final JPopupMenu popupMenu = window.button("RelationTypeComboBox::Noun").target().getComponentPopupMenu();
 //    assertThat(popupMenu).isNotNull();
-//    final JPopupMenuFixture popup = new JPopupMenuFixture(window.robot, popupMenu);
+//    final JPopupMenuFixture popup = new JPopupMenuFixture(window.robot(), popupMenu);
 //    popup.pressAndReleaseKeys('s', 'e');
 //    popupMenu.pressAndReleaseKeys('s', 'e');
 //    window.menuItem("Senses").requireEnabled();
@@ -191,8 +194,8 @@ public class BrowserFESTTest {
     // triggers Noun RelationTypeComboBox to show JPopupMenu
     final JButtonFixture nounButton = window.button("RelationTypeComboBox::Noun");
     nounButton.click();
-    final JPopupMenu popupMenu = nounButton.component().getComponentPopupMenu();
-    final JPopupMenuFixture popup = new JPopupMenuFixture(window.robot, popupMenu);
+    final JPopupMenu popupMenu = nounButton.target().getComponentPopupMenu();
+    final JPopupMenuFixture popup = new JPopupMenuFixture(window.robot(), popupMenu);
     popup.requireVisible();
     nounButton.click();
     popup.requireNotVisible();
@@ -214,16 +217,16 @@ public class BrowserFESTTest {
     searchField.enterText("kid").pressAndReleaseKeys(KeyEvent.VK_ENTER);
     final JButtonFixture nounButton = window.button("RelationTypeComboBox::Noun");
     nounButton.click();
-    final JPopupMenu popupMenu = nounButton.component().getComponentPopupMenu();
-    final JPopupMenuFixture popup = new JPopupMenuFixture(window.robot, popupMenu);
+    final JPopupMenu popupMenu = nounButton.target().getComponentPopupMenu();
+    final JPopupMenuFixture popup = new JPopupMenuFixture(window.robot(), popupMenu);
 //    popup.menuItemWithPath("Hypernyms (kid is a kind of...)").click();
 
-    // key stroke goes to popup
-    window.robot.type('h');
-    window.robot.type('y');
-    window.robot.type('p');
-    window.robot.type('e');
-    window.robot.pressAndReleaseKeys(KeyEvent.VK_ENTER);
+    // keystroke goes to popup
+    window.robot().type('h');
+    window.robot().type('y');
+    window.robot().type('p');
+    window.robot().type('e');
+    window.robot().pressAndReleaseKeys(KeyEvent.VK_ENTER);
     
     searchField.enterText("performant").pressAndReleaseKeys(KeyEvent.VK_ENTER);
     window.label("statusLabel").requireText("No matches found.");

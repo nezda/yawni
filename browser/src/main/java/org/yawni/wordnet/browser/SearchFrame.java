@@ -82,7 +82,7 @@ class SearchFrame extends JDialog {
 //          System.err.println("GOTCHA! "+evt+" ctrl mod: "+((evt.getModifiers() & Event.CTRL_MASK) != 0));
           setVisible(false);
         } else if (evt.getKeyChar() == 'w' &&
-          (evt.getModifiers() & Browser.MENU_MASK) != 0) {
+          (evt.getModifiersEx() & Browser.MENU_MASK) != 0) {
           setVisible(false);
         }
       }
@@ -212,7 +212,7 @@ class SearchFrame extends JDialog {
     this.add(this.searchPanel, BorderLayout.NORTH);
 
     // build reactive searching ListModel + DocumentListener
-    this.searchListModel = new ConcurrentSearchListModel<String>() {
+    this.searchListModel = new ConcurrentSearchListModel<>() {
       @Override
       public Iterable<String> search(final String query) {
         // performs the actual search
@@ -264,7 +264,7 @@ class SearchFrame extends JDialog {
             updateStatusBar(Status.ONE_HIT);
           }
         } else {
-          if (query.length() != 0) {
+          if (!query.isEmpty()) {
             updateStatusBar(Status.NO_MATCHES);
           } else {
             updateStatusBar(Status.NO_SEARCH);
@@ -455,7 +455,9 @@ class SearchFrame extends JDialog {
   } // end enum Status
 
   private void updateStatusBar(final Status status, final Object... args) {
-    this.statusLabel.setText(status.get(args));
+    // searchDone is called from the search executor thread
+    final String text = status.get(args);
+    SwingUtilities.invokeLater(() -> this.statusLabel.setText(text));
   }
 
   /** Used by BrowserPanel to pre-populate the search field */

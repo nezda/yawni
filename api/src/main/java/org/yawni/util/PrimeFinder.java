@@ -15,7 +15,7 @@ package org.yawni.util;
  * <p>However, JDK 1.2, JGL 3.1 and many other toolkits do nothing to keep capacities prime.
  * This class provides efficient means to choose prime capacities.
  *
- * <p>Choosing a prime is <tt>O(log 300)</tt> (binary search in a list of 300 int's).
+ * <p>Choosing a prime is {@code O(log 300)} (binary search in a list of 300 int's).
  * Memory requirements: 1 KB static memory.
  *
  * @author wolfgang.hoschek@cern.ch
@@ -24,7 +24,7 @@ package org.yawni.util;
 // no need to publish this unused class with 'public'
 class PrimeFinder {
   /**
-   * The largest prime this class can generate; currently equal to <tt>Integer.MAX_VALUE</tt>.
+   * The largest prime this class can generate; currently equal to {@code Integer.MAX_VALUE}.
    */
   public static final int largestPrime = Integer.MAX_VALUE; //yes, it is prime.
   /**

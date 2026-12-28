@@ -1,4 +1,4 @@
-[![Build Status](https://github.com/nezda/yawni/workflows/Java%20CI/badge.svg?branch=main)](https://github.com/nezda/yawni/actions)
+[![Build Status](https://github.com/nezda/yawni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nezda/yawni/actions/workflows/ci.yml)
 
 ## Introduction / Why Yawni and Why WordNet ?
 <img alt="Yawning!" align="right" src=".assets/yawni-logo.png">
@@ -25,7 +25,7 @@ Yawni currently consists of 3 main modules:
 ## 🚀 Quick Start
 
 ### Basic steps 👣
-0. Install JDK 8 (or greater), Apache Maven 3.0.3 (or greater)
+0. Install JDK 11 (or greater), Apache Maven 3.9.0 (or greater)
 1. Specify the following Apache Maven dependencies in your project
     
 ```xml
@@ -61,7 +61,7 @@ There are a lot of Java interfaces to WordNet already.
 Here are 8 of the Java APIs, along with their URL and software license.
 - Dr. Dan Bikel / Stanford NLP WordNet <https://nlp.stanford.edu/nlp/javadoc/wn/doc/> ; [“Academic User”](https://nlp.stanford.edu/nlp/javadoc/wn/LICENSE)
 - JAWS (Java API for WordNet Searching) <https://github.com/jaytaylor/jaws>; BSD-2-Clause License
-- Jawbone ; <https://sites.google.com/site/mfwallace/jawbone>; MIT license
+- Jawbone ; <https://github.com/argonium/jawbone>; MIT license
 - JWI (MIT Java Wordnet Interface) ; <https://projects.csail.mit.edu/jwi/>; non-commercial license
 - Java WordNet Interface (javawn) <https://sourceforge.net/projects/javawn/>; GPL 2.0
 - WordNet JNI Java Native Support (WNJN) ; <http://wnjn.sourceforge.net/> ; GPL 2.0

@@ -402,7 +402,7 @@ public final class ConcurrentLinkedHashMap<K, V> extends AbstractMap<K, V> imple
   /**
    * A node on the double-linked list. This list cross-cuts the data store.
    */
-  @SuppressWarnings("unchecked")
+  @SuppressWarnings({"unchecked", "rawtypes"}) // static members can't use K, V
   static final class Node<K, V> implements Serializable {
     private static final long serialVersionUID = 1461281468985304519L;
     private static final AtomicReferenceFieldUpdater<Node, Object> valueUpdater =
@@ -579,7 +579,7 @@ public final class ConcurrentLinkedHashMap<K, V> extends AbstractMap<K, V> imple
     }
 
     /**
-     * Only ensures that the values are equal, as the key may be <tt>null</tt> for look-ups.
+     * Only ensures that the values are equal, as the key may be {@code null} for look-ups.
      */
     @Override
     public boolean equals(Object obj) {
@@ -613,6 +613,11 @@ public final class ConcurrentLinkedHashMap<K, V> extends AbstractMap<K, V> imple
     @Override
     public boolean equals(Object o) {
       return (o == delegate);
+    }
+
+    @Override
+    public int hashCode() {
+      return System.identityHashCode(delegate);
     }
   }
 

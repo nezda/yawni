@@ -44,7 +44,7 @@ import javax.swing.text.html.StyleSheet;
  * @see https://www.jroller.com/jnicho02/entry/using_css_with_htmleditorpane
  */
 class StyledTextPane extends JTextPane {
-  private static final int MENU_MASK = Toolkit.getDefaultToolkit().getMenuShortcutKeyMask();
+  private static final int MENU_MASK = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
 
   static Map<Object, Action> actions;
   final Action biggerFont;
@@ -64,7 +64,7 @@ class StyledTextPane extends JTextPane {
 
   @Override
   public void setText(final String text) {
-    if (text == null || text.length() == 0) {
+    if (text == null || text.isEmpty()) {
       clear();
     } else {
       super.setText(text);
@@ -113,7 +113,7 @@ class StyledTextPane extends JTextPane {
 
       private int init() {
         putValue(Action.SMALL_ICON, createFontScaleIcon(16, true));
-        putValue(Action.ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_EQUALS, MENU_MASK | InputEvent.SHIFT_MASK));
+        putValue(Action.ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_EQUALS, MENU_MASK | InputEvent.SHIFT_DOWN_MASK));
         return 0;
       }
 
@@ -129,7 +129,7 @@ class StyledTextPane extends JTextPane {
 
       private int init() {
         putValue(Action.SMALL_ICON, createFontScaleIcon(16, false));
-        putValue(Action.ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_MINUS, MENU_MASK | InputEvent.SHIFT_MASK));
+        putValue(Action.ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_MINUS, MENU_MASK | InputEvent.SHIFT_DOWN_MASK));
         return 0;
       }
 

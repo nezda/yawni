@@ -21,7 +21,7 @@ import static org.junit.Assert.*;
 
 import java.util.*;
 
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
 import org.yawni.wordnet.WordNetInterface.WordNetVersion;
 
 /**
@@ -225,10 +225,8 @@ public class MorphyTest {
     final POS pos = POS.valueOf(testElements[0]);
     final String unstemmed = testElements[1];
     final String stemmed = testElements[2];
-    final List<String> goldStems = new ArrayList<>();
-    for (int i = 2; i < testElements.length; ++i) {
-      goldStems.add(testElements[i]);
-    }
+    final List<String> goldStems = new ArrayList<>(
+        Arrays.asList(testElements).subList(2, testElements.length));
     assertTrue("goldStems: "+goldStems, areUnique(goldStems));
     final List<String> baseForms = stem(unstemmed, pos);
     String msg = "unstemmed: \""+unstemmed+"\" "+pos+" gold: \""+stemmed+"\" output: "+baseForms;
@@ -270,6 +268,13 @@ public class MorphyTest {
   }
 
   @Test
+  public void testPrepositionAfterSecondWord() {
+    // hasprep() must look past the 2nd word to find "on"
+    assertThat(stem("laying eyes on", POS.VERB)).containsExactly("lay eyes on");
+    assertThat(stem("laid eyes on", POS.VERB)).containsExactly("lay eyes on");
+  }
+
+  @Test
   public void testGetExceptions() {
     final WordNet wordNet = (WordNet) MorphyTest.WN;
     String lemma;
@@ -307,6 +312,10 @@ public class MorphyTest {
     int nonCaseIssues = 0;
     for (final POS pos : POS.CATS) {
       for (final Word word : WN.words(pos)) {
+        final String lowercased = word.getLowercasedLemma();
+        assertTrue("lookupBaseForms: "+lowercased, areUnique(WN.lookupBaseForms(lowercased, POS.ALL)));
+        assertTrue("lookupSynsets: "+lowercased, areUnique(WN.lookupSynsets(lowercased, POS.ALL)));
+        assertTrue("lookupWordSenses: "+lowercased, areUnique(WN.lookupWordSenses(lowercased, POS.ALL)));
         for (final WordSense wordSense : word.getWordSenses()) {
           final String lemma = wordSense.getLemma();
           final List<String> restems = stem(lemma, pos);

@@ -43,8 +43,7 @@ final class Application {
   Application() {
     try {
       final Properties props = new Properties();
-      final InputStream in = getClass().getClassLoader().getResourceAsStream(
-        getPackagePath() + "/" + "application.properties");
+      final InputStream in = getClass().getResourceAsStream("application.properties");
       if (in == null) {
         throw new RuntimeException("resource not found");
       }

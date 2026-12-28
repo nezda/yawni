@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import static org.yawni.util.AbstractCharSequenceTokenizer.*;
 import org.junit.Test;
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
 
 public class CharSequenceTokenizerTest {
   @Test

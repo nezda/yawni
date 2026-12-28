@@ -74,7 +74,38 @@
     </profile>
   </profiles>
 
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>default-testCompile</id>
+            <configuration>
+              <!-- some tests use java.lang.management and java.awt; keep them out of module-info -->
+              <compilerArgs>
+                <arg>--add-modules=java.management</arg>
+                <arg>--add-reads=org.yawni.wordnet=java.management</arg>
+              </compilerArgs>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <argLine>-Xmx512m -XX:+HeapDumpOnOutOfMemoryError --add-modules=java.management --add-reads=org.yawni.wordnet=java.management</argLine>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
   <dependencies>
+    <dependency>
+      <groupId>org.yawni</groupId>
+      <artifactId>yawni-wordnet-data-spi</artifactId>
+    </dependency>
     <dependency>
       <groupId>com.google.guava</groupId>
       <artifactId>guava</artifactId>

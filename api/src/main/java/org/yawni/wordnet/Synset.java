@@ -31,7 +31,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.yawni.util.CharSequenceTokenizer;
 import org.yawni.util.CharSequences;
-import org.yawni.util.LightImmutableList;
+import com.google.common.collect.ImmutableList;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static org.yawni.util.Utils.add;
@@ -58,7 +58,7 @@ public final class Synset implements RelationArgument, Comparable<Synset>, Itera
   final WordNet wordNet;
   /** offset in <code>data.<em>pos</em></code> file; {@code Synset.hereiam} in {@code wn.h} */
   private final int offset;
-  private final LightImmutableList<WordSense> wordSenses;
+  private final ImmutableList<WordSense> wordSenses;
   // TODO consider storing Relations indirectly
   // (all have common source == this?)
   // pos, synset offset, optionally Synset WordSense rank (NOT sense number which is Word-relative rank)
@@ -66,7 +66,7 @@ public final class Synset implements RelationArgument, Comparable<Synset>, Itera
   // increases Synset's direct 32-bit size
   // to 4+1+4+2 = 11 B, though may be able to pack synset offset and rank into less bytes
   // ! SoftReference is the way to go here !
-  private final LightImmutableList<Relation> relations;
+  private final ImmutableList<Relation> relations;
   private final byte posOrdinal;
   private final byte lexfilenum;
   private final boolean isAdjectiveCluster;
@@ -125,7 +125,7 @@ public final class Synset implements RelationArgument, Comparable<Synset>, Itera
       }
       localWordSenses[i] = new WordSense(this, lemma.replace('_', ' '), lexid, flags);
     }
-    this.wordSenses = LightImmutableList.of(localWordSenses);
+    this.wordSenses = ImmutableList.copyOf(localWordSenses);
 
     final int relationCount = tokenizer.nextInt();
     // allocate extra space in this temporary for additional Relations (e.g., morphosemantic)
@@ -137,7 +137,7 @@ public final class Synset implements RelationArgument, Comparable<Synset>, Itera
       addExtraMorphosemanticRelations(relation, localRelations);
     }
 
-    this.relations = LightImmutableList.copyOf(localRelations);
+    this.relations = ImmutableList.copyOf(localRelations);
     //assert relations.equals(localRelations);
 
     if (posOrdinal == POS.VERB.getByteOrdinal()) {
@@ -502,13 +502,16 @@ public final class Synset implements RelationArgument, Comparable<Synset>, Itera
 
   @Override
   public List<Relation> getRelations(final RelationType soughtType) {
+    if (soughtType == null) {
+      return getRelations();
+    }
     // regardless of includeAuxiliaryTypes
     // - type == MERONYM should auxiliary type variants
     // - type == HOLONYM should auxiliary type variants
     // - type == DOMAIN should auxiliary type variants
     // - type == DOMAIN_MEMBER should auxiliary type variants
     // really, includeAuxiliaryTypes should only mean include instances
-    final boolean includeInstances = true;
+//    final boolean includeInstances = true;
     List<Relation> list = null;
     //TODO
     // if superTypes exist, search them
@@ -537,9 +540,9 @@ public final class Synset implements RelationArgument, Comparable<Synset>, Itera
 //      } else {
 //        //System.err.println("type "+type+" for "+this+" has no subTypes");
 //      }
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
-    return LightImmutableList.copyOf(list);
+    return ImmutableList.copyOf(list);
   }
 
   @Override
@@ -570,9 +573,9 @@ public final class Synset implements RelationArgument, Comparable<Synset>, Itera
       }
     }
     if (list == null) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
-    return LightImmutableList.copyOf(list);
+    return ImmutableList.copyOf(list);
   }
 
   public Stream<Synset> getSemanticRelationTargets(final RelationType type) {
@@ -595,7 +598,7 @@ public final class Synset implements RelationArgument, Comparable<Synset>, Itera
     for (int i = 0, n = relations.size(); i < n; i++) {
       targets[i] = relations.get(i).getTarget();
     }
-    return LightImmutableList.of(targets);
+    return ImmutableList.copyOf(targets);
   }
 
   @Override

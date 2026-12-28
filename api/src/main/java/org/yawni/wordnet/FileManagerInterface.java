@@ -59,7 +59,7 @@ interface FileManagerInterface {
    * is, that begins with {@code target} followed by a space or dash) in
    * file implied by {@code fileName}.  Assumes this file is sorted by its
    * first textual column of <em>lowercased</em> words.  This condition can be verified
-   * with UNIX <tt>sort</tt> with the command <tt>sort -k1,1 -c</tt>.
+   * with UNIX {@code sort} with the command {@code sort -k1,1 -c}.
    * If the array contains multiple elements with the specified value, there is no
    * guarantee which one will be found.
    * @param target string sought
@@ -81,7 +81,7 @@ interface FileManagerInterface {
    * @param target string sought
    * @param start file offset to start at
    * @param fileName
-   * @param filenNameWnRelative if {@code true}, {@code fileName} is relative to <tt>WNSEARCHDIR</tt>, else
+   * @param filenNameWnRelative if {@code true}, {@code fileName} is relative to {@code WNSEARCHDIR}, else
    * {@code fileName} is absolute or classpath relative.
    * @throws IOException
    */

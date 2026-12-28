@@ -17,14 +17,14 @@
 package org.yawni.util;
 
 import org.junit.Test;
-import static org.fest.assertions.Assertions.assertThat;
+import static com.google.common.truth.Truth.assertThat;
 
 public class EnumAliasesTest {
   private enum MyEnum {
     CONSTANT_1(1),
     CONSTANT_2(2);
 
-    private MyEnum(final int id) {
+    MyEnum(final int id) {
       staticThis.ALIASES.registerAlias(this, id, name(), name().toLowerCase());
     }
 
@@ -54,12 +54,12 @@ public class EnumAliasesTest {
 
   @Test
   public void testValueOf() {
-    assertThat(MyEnum.valueOf("CONSTANT_1")).isSameAs(MyEnum.CONSTANT_1);
-    assertThat(MyEnum.valueOf(1)).isSameAs(MyEnum.CONSTANT_1);
-    assertThat(MyEnum.valueOf("CONSTANT_2")).isSameAs(MyEnum.CONSTANT_2);
-    assertThat(MyEnum.valueOf(2)).isSameAs(MyEnum.CONSTANT_2);
+    assertThat(MyEnum.valueOf("CONSTANT_1")).isSameInstanceAs(MyEnum.CONSTANT_1);
+    assertThat(MyEnum.valueOf(1)).isSameInstanceAs(MyEnum.CONSTANT_1);
+    assertThat(MyEnum.valueOf("CONSTANT_2")).isSameInstanceAs(MyEnum.CONSTANT_2);
+    assertThat(MyEnum.valueOf(2)).isSameInstanceAs(MyEnum.CONSTANT_2);
 
-    assertThat(alternatingCaseConstant1Label.equalsIgnoreCase(MyEnum.CONSTANT_1.name()));
+    assertThat(alternatingCaseConstant1Label).ignoringCase().isEqualTo(MyEnum.CONSTANT_1.name());
     assertThat(MyEnum.noThrowValueOf(-1)).isNull();
     assertThat(MyEnum.noThrowForAlias(alternatingCaseConstant1Label)).isNull();
   }
@@ -99,7 +99,7 @@ public class EnumAliasesTest {
 
     aliases.registerAlias(MyEnum.CONSTANT_2, someOtherAlias);
 
-    assertThat(aliases.valueOf(someAlias)).isSameAs(MyEnum.CONSTANT_1);
-    assertThat(aliases.valueOf(someOtherAlias)).isSameAs(MyEnum.CONSTANT_2);
+    assertThat(aliases.valueOf(someAlias)).isSameInstanceAs(MyEnum.CONSTANT_1);
+    assertThat(aliases.valueOf(someOtherAlias)).isSameInstanceAs(MyEnum.CONSTANT_2);
   }
 }

@@ -352,7 +352,7 @@ public enum RelationType {
      */
     HYPERNYM.superTypes = ImmutableSet.of(INSTANCE_HYPERNYM);
     INSTANCE_HYPERNYM.superTypes = ImmutableSet.of(HYPERNYM);
-//    INSTANCE_HYPERNYM.subTypes = LightImmutableList.of(HYPERNYM);
+//    INSTANCE_HYPERNYM.subTypes = ImmutableList.of(HYPERNYM);
     /**
      * e.g., { President of the United States } (* the Synset) --instance hyponyms--> ({ Bill Clinton }, ...) AND
      * (normal) hyponyms ({ chief of state }, ...).  Note that while { President of the United States } also
@@ -361,14 +361,14 @@ public enum RelationType {
      * FIXME this example seems to show a bad, unneeded asymmetry
      */
     HYPONYM.subTypes = ImmutableSet.of(INSTANCE_HYPONYM);
-//    HYPONYM.superTypes = LightImmutableList.of(INSTANCE_HYPONYM);
+//    HYPONYM.superTypes = ImmutableList.of(INSTANCE_HYPONYM);
 
-//    MERONYM.subTypes = LightImmutableList.of(MEMBER_MERONYM, PART_MERONYM, SUBSTANCE_MERONYM);
+//    MERONYM.subTypes = ImmutableList.of(MEMBER_MERONYM, PART_MERONYM, SUBSTANCE_MERONYM);
     // don't assign superTypes since MERONYM is pure-virtual
-//    HOLONYM.subTypes = LightImmutableList.of(MEMBER_HOLONYM, PART_HOLONYM, SUBSTANCE_HOLONYM);
+//    HOLONYM.subTypes = ImmutableList.of(MEMBER_HOLONYM, PART_HOLONYM, SUBSTANCE_HOLONYM);
     // don't assign superTypes since HOLONYM is pure-virtual
 
-//    DOMAIN.subTypes = LightImmutableList.of(DOMAIN_OF_TOPIC, DOMAIN_OF_REGION, DOMAIN_OF_USAGE);
+//    DOMAIN.subTypes = ImmutableList.of(DOMAIN_OF_TOPIC, DOMAIN_OF_REGION, DOMAIN_OF_USAGE);
     // don't assign superTypes since DOMAIN is pure-virtual
 
     //TODO check sanity conditions
@@ -520,7 +520,7 @@ public enum RelationType {
    * Some {@code RelationType}s only apply to certain {@link POS}.
    */
   public boolean appliesTo(final POS pos) {
-    return (flags & POS_MASK[pos.ordinal()]) != 0;
+    return (flags & POS_MASK[pos.getWordNetCode() - 1]) != 0;
   }
 
   boolean isLexical() {

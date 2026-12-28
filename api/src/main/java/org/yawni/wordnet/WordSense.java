@@ -27,7 +27,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import org.yawni.util.CharSequences;
-import org.yawni.util.LightImmutableList;
+import com.google.common.collect.ImmutableList;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static org.yawni.util.Utils.add;
@@ -144,8 +144,8 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
 
   /**
    * Returns the <em>natural-cased</em> lemma representation of this {@code WordSense} (aka "true cased"). Its
-   * lemma is its orthographic representation, for example <tt>"dog"</tt> or <tt>"U.S.A."</tt> or <tt>"George
-   * Washington"</tt>. Contrast to the canonical lemma provided by {@link Word#getLowercasedLemma()}.
+   * lemma is its orthographic representation, for example {@code "dog"} or {@code "U.S.A."} or {@code "George
+   * Washington"}. Contrast to the canonical lemma provided by {@link Word#getLowercasedLemma()}.
    */
   public String getLemma() {
     return lemma;
@@ -153,7 +153,7 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
 
   @Override
   public Iterator<WordSense> iterator() {
-    return LightImmutableList.of(this).iterator();
+    return ImmutableList.of(this).iterator();
   }
 
   public String adjFlagsToString() {
@@ -224,7 +224,7 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
   }
 
   /**
-   * Builds '{@code sensekey}'; used for searching <tt>cntlist.rev</tt> and <tt>sents.vrb</tt>.
+   * Builds '{@code sensekey}'; used for searching {@code cntlist.rev} and {@code sents.vrb}.
    *
    * <p> High-level description:
    * <blockquote>{@code lemma}<b>%</b>{@code ss_type}<b>:</b>{@code lex_filenum}<b>:</b>{@code lex_id}<b>:</b>{@code head_word}<b>:</b>{@code head_id}</blockquote>
@@ -235,7 +235,7 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
    *   <li> {@code lex_id} is {@link WordSense#getLexid()} </li>
    *   <li> {@code head_word:head_id} applies <em>only</em> to {@link POS#ADJ adjectives} </li>
    * </ul>
-   * For example, <tt>communicate%2:40:10::</tt>
+   * For example, {@code communicate%2:40:10::}
    * @see <a href="https://wordnet.princeton.edu/wordnet/man/senseidx5wn#sect3">
    *   https://wordnet.princeton.edu/wordnet/man/senseidx5wn#sect3</a>
    */
@@ -334,7 +334,7 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
 
   /**
    * @see <a href="https://wordnet.princeton.edu/wordnet/man/cntlist5wn">
-   *   <tt>cntlist.rev</tt></a>
+   *   {@code cntlist.rev}</a>
    */
   public int getSensesTaggedFrequency() {
     if (sensesTaggedFrequency < 0) {
@@ -425,7 +425,7 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
    * <p> Returns illustrative sentences <em>and</em> generic verb frames.  This <b>only</b> has values
    * for {@link POS#VERB} {@code WordSense}s.
    *
-   * <p> For illustrative sentences (<tt>sents.vrb</tt>), "%s" is replaced with the verb lemma
+   * <p> For illustrative sentences ({@code sents.vrb}), "%s" is replaced with the verb lemma
    * which seems unnecessarily inefficient since you have the WordSense anyway.
    *
    * <pre>{@literal Example: verb "complete"#1 has 4 generic verb frames:
@@ -445,12 +445,12 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
    */
   public List<String> getVerbFrames() {
     if (getPOS() != POS.VERB) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
     final CharSequence senseKey = getSenseKey();
     final WordNet wn = synset.wordNet;
     final String sentenceNumbers = wn.lookupVerbSentencesNumbers(senseKey);
-    List<String> frames = LightImmutableList.of();
+    List<String> frames = ImmutableList.of();
     if (sentenceNumbers != null) {
       frames = Lists.newArrayList();
       // fetch the illustrative sentences indicated in sentenceNumbers
@@ -500,7 +500,7 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
         }
       }
     }
-    return LightImmutableList.copyOf(frames);
+    return ImmutableList.copyOf(frames);
   }
 
   /**
@@ -599,9 +599,9 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
       list = add(list, relation);
     }
     if (list == null) {
-      return LightImmutableList.of();
+      return ImmutableList.of();
     }
-    return LightImmutableList.copyOf(list);
+    return ImmutableList.copyOf(list);
   }
 
   @Override
@@ -624,7 +624,7 @@ public final class WordSense implements RelationArgument, Comparable<WordSense> 
   @Override
   public List<SemanticRelation> getSemanticRelations(final RelationType type) {
     return restrictRelations(type).stream().
-        filter(Relation::isLexical).map(SemanticRelation.class::cast).
+        filter(Relation::isSemantic).map(SemanticRelation.class::cast).
         collect(toImmutableList());
   }
 

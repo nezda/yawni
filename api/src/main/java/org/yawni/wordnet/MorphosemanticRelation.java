@@ -19,6 +19,8 @@ package org.yawni.wordnet;
 import com.google.common.annotations.VisibleForTesting;
 import org.yawni.util.EnumAliases;
 
+import java.util.Locale;
+
 /**
  * Morpho-semantic relations between morphologically related nouns and verbs, parallel
  * with {@link RelationType#DERIVATIONALLY_RELATED} {@link Relation}s.  This work is outlined
@@ -74,7 +76,7 @@ enum MorphosemanticRelation {
    * aka Inanimate Agent/Cause
    * e.g., insulate/insulator
    */
-  MATERIAL("Location", "Location"), // 114 intances
+  MATERIAL("Material", "Material"), // 114 instances
   /** e.g., kayak/kayak; cruise/cruiser */
   VEHICLE("Vehicle", "Vehicle"), // 87 instances
   /** e.g., abduct/abductor */
@@ -88,11 +90,11 @@ enum MorphosemanticRelation {
   
   MorphosemanticRelation(final String shallowForm, final String longNounLabel, final String longVerbLabel) {
     this(longNounLabel, longVerbLabel);
-    staticThis.ALIASES.registerAlias(this, shallowForm.toLowerCase(), shallowForm.toUpperCase());
+    staticThis.ALIASES.registerAlias(this, shallowForm.toLowerCase(Locale.ROOT), shallowForm.toUpperCase(Locale.ROOT));
   }
   
   MorphosemanticRelation(final String longNounLabel, final String longVerbLabel) {
-    staticThis.ALIASES.registerAlias(this, name(), name().toLowerCase());
+    staticThis.ALIASES.registerAlias(this, name(), name().toLowerCase(Locale.ROOT));
     this.longNounLabel = longNounLabel;
     this.longVerbLabel = longVerbLabel;
   }
