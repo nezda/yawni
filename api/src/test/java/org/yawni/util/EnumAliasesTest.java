@@ -24,7 +24,7 @@ public class EnumAliasesTest {
     CONSTANT_1(1),
     CONSTANT_2(2);
 
-    private MyEnum(final int id) {
+    MyEnum(final int id) {
       staticThis.ALIASES.registerAlias(this, id, name(), name().toLowerCase());
     }
 
@@ -59,7 +59,7 @@ public class EnumAliasesTest {
     assertThat(MyEnum.valueOf("CONSTANT_2")).isSameInstanceAs(MyEnum.CONSTANT_2);
     assertThat(MyEnum.valueOf(2)).isSameInstanceAs(MyEnum.CONSTANT_2);
 
-    assertThat(alternatingCaseConstant1Label.equalsIgnoreCase(MyEnum.CONSTANT_1.name()));
+    assertThat(alternatingCaseConstant1Label).ignoringCase().isEqualTo(MyEnum.CONSTANT_1.name());
     assertThat(MyEnum.noThrowValueOf(-1)).isNull();
     assertThat(MyEnum.noThrowForAlias(alternatingCaseConstant1Label)).isNull();
   }

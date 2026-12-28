@@ -59,8 +59,8 @@ public class BloomFilterTest {
       filter.add(next);
 //      System.err.println("next: "+next+" "+filter);
     }
-    // extremely unlikey (but not impossible)
-    assertFalse("4 is not in this filter "+filter.toString(), filter.contains(4));
+    // extremely unlikely (but not impossible)
+    assertFalse("4 is not in this filter "+ filter, filter.contains(4));
 
     for (final Integer i : hard) {
       assertTrue(filter.contains(i));
@@ -107,7 +107,7 @@ public class BloomFilterTest {
 //      System.err.println("next: "+next+" "+filter);
     }
     // extremely unlikey
-    assertFalse("\"4\" is not in this filter "+filter.toString(), filter.contains(String.valueOf(4)));
+    assertFalse("\"4\" is not in this filter "+ filter, filter.contains(String.valueOf(4)));
 
     for (final Integer i : hard) {
       // test CharSequence's weird hashCode

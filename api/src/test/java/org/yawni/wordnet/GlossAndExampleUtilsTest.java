@@ -39,7 +39,7 @@ public class GlossAndExampleUtilsTest {
     for (final Synset synset : dictionary.synsets(POS.ALL)) {
       //System.err.println(s);
       final String definitions = getDefinitionsChunk(synset);
-      assertTrue(definitions.length() > 0);
+      assertTrue(!definitions.isEmpty());
 //      System.err.println("defs: "+definitions);
       final String examples = getExamplesChunk(synset);
 //      System.err.println("exs: "+examples);

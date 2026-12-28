@@ -225,10 +225,8 @@ public class MorphyTest {
     final POS pos = POS.valueOf(testElements[0]);
     final String unstemmed = testElements[1];
     final String stemmed = testElements[2];
-    final List<String> goldStems = new ArrayList<>();
-    for (int i = 2; i < testElements.length; ++i) {
-      goldStems.add(testElements[i]);
-    }
+    final List<String> goldStems = new ArrayList<>(
+        Arrays.asList(testElements).subList(2, testElements.length));
     assertTrue("goldStems: "+goldStems, areUnique(goldStems));
     final List<String> baseForms = stem(unstemmed, pos);
     String msg = "unstemmed: \""+unstemmed+"\" "+pos+" gold: \""+stemmed+"\" output: "+baseForms;
