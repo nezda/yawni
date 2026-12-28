@@ -632,7 +632,7 @@ public class BrowserPanel extends JPanel {
   }
 
   private synchronized void preload() {
-    final SwingWorker preloadWorker = new SwingWorker<Void, Void>() {
+    final SwingWorker<Void, Void> preloadWorker = new SwingWorker<>() {
       @Override
       public Void doInBackground() {
         // issue search for word which occurs as all POS to

@@ -54,7 +54,7 @@ public class AutoCompleteComboBox<E> extends JComboBox<E> implements JComboBox.K
       }
     });
   }
-  public int selectionForKey(final char aKey, final ComboBoxModel aModel) {
+  public int selectionForKey(final char aKey, final ComboBoxModel<?> aModel) {
     final long now = System.currentTimeMillis();
     if (searchFor != null && aKey == KeyEvent.VK_BACK_SPACE && searchFor.length() > 0) {
       assert false : "will never happen as only keyTyped() chars are sent and control chars are not issued; see KeyEvent";

@@ -35,7 +35,7 @@ public class PreferencesManagerTest {
     // this invalidates the prefs variable
     prefs.removeNode();
     //prefs.sync();
-    List kids;
+    List<String> kids;
     //kids = Arrays.asList(prefs.childrenNames());
     //System.err.println("test1 before: "+prefs+" kids: "+kids);
     loadDefaults();
