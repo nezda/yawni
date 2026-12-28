@@ -222,6 +222,7 @@ public abstract class LightImmutableList<E> implements List<E>, RandomAccess {
    * Equivalent to {@link Collections#emptyList()}
    */
   static final class Nothington<E> extends AbstractImmutableList<E> {
+    @SuppressWarnings("rawtypes") // one shared instance serves every E
     static final Nothington INSTANCE = new Nothington();
     static final Object[] EMPTY_OBJECT_ARRAY = new Object[0];
     private Nothington() {
