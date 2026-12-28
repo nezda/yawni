@@ -20,6 +20,8 @@ import java.io.Serializable;
 
 /**
  * Interface for hash function objects; used by {@link BloomFilter BloomFilter&lt;E&gt;}.
+ * <p>Not exported from the module, but implemented by the public {@code WordNetLexicalComparator}
+ * (the serialized filters in the data jars hold an instance of it).
  */
 public interface Hasher<E> extends Serializable {
   /**

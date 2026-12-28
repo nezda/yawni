@@ -26,6 +26,9 @@ import org.yawni.util.cache.Hasher;
  * ({@link #TO_LOWERCASE_INSTANCE}).  This encodes the natural sort order of
  * the {@link Word}s of WordNet <code>index.<em>pos</em></code> (e.g., {@code index.noun}) files.
  */
+// Hasher is deliberately not exported: it only has to be implemented here so the serialized
+// .bloom filters in the data jars (which hold a WordNetLexicalComparator) keep loading.
+@SuppressWarnings("exports")
 public final class WordNetLexicalComparator implements Comparator<CharSequence>, Hasher<CharSequence> {
   private static final long serialVersionUID = -3350149399258640927L;
 
