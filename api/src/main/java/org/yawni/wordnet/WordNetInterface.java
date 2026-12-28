@@ -225,18 +225,14 @@ public interface WordNetInterface {
       }
     }
 
-    public static WordNetVersion detect() {
-      return detect(WordNetVersion.class.getClassLoader());
-    }
-
     // if more than 1 item, indicates configuration error
     // if empty list returned, indicates WordNetVersion.UNKNOWN
-    static WordNetVersion detect(ClassLoader classLoader) {
+    public static WordNetVersion detect() {
       final ImmutableList.Builder<WordNetVersion> toReturn = ImmutableList.builder();
       for (final WordNetVersion wnv : VALUES) {
-        // check classpath for yawni-wordnet-data* markers, e.g., org/yawni/wordnet/data/WN30
+        // check for yawni-wordnet-data* markers, e.g., org/yawni/wordnet/data/WN30
         final String resourceName = "org/yawni/wordnet/data/"+wnv.name();
-        final URL url = classLoader.getResource(resourceName);
+        final URL url = DataResources.find(resourceName);
         if (url != null) {
           toReturn.add(wnv);
         }

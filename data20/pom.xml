@@ -32,21 +32,13 @@
     exhaustive access to this information.
   </description>
   <packaging>jar</packaging>
+  <dependencies>
+    <dependency>
+      <groupId>org.yawni</groupId>
+      <artifactId>yawni-wordnet-data-spi</artifactId>
+    </dependency>
+  </dependencies>
   <build>
-    <plugins>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-jar-plugin</artifactId>
-        <configuration>
-          <archive>
-            <manifestEntries>
-              <!-- resources are in packages (dict, org.yawni.wordnet.data) the API reads reflectively; automatic modules are open -->
-              <Automatic-Module-Name>org.yawni.wordnet.data20</Automatic-Module-Name>
-            </manifestEntries>
-          </archive>
-        </configuration>
-      </plugin>
-    </plugins>
     <resources>
       <resource>
         <directory>src/main/resources</directory>

@@ -103,6 +103,10 @@
   </build>
   <dependencies>
     <dependency>
+      <groupId>org.yawni</groupId>
+      <artifactId>yawni-wordnet-data-spi</artifactId>
+    </dependency>
+    <dependency>
       <groupId>com.google.guava</groupId>
       <artifactId>guava</artifactId>
     </dependency>

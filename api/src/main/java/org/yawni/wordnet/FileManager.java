@@ -514,8 +514,7 @@ final class FileManager implements FileManagerInterface {
    */
   private synchronized CharStream getURLStream(String resourceName) throws IOException {
     resourceName = "dict/" + resourceName;
-    // assume WN dict/ is in the classpath
-    final URL url = getClass().getClassLoader().getResource(resourceName);
+    final URL url = DataResources.find(resourceName);
     if (url == null) {
       log.debug("resourceName: {} not found in classpath", resourceName);
       return null;

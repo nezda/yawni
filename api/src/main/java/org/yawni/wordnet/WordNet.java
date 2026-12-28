@@ -434,10 +434,10 @@ public final class WordNet implements WordNetInterface {
     }
   }
 
-  // look in classpath for filters
+  // look in the data jar for filters
   private static BloomFilter<CharSequence> getResource(final String resourceName) {
     try {
-      final URL url = WordNet.class.getClassLoader().getResource(resourceName);
+      final URL url = DataResources.find(resourceName);
       if (url == null) {
         log.info("resourceName: {} not found!", resourceName);
         return null;

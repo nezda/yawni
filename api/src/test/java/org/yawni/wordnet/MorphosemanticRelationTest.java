@@ -90,7 +90,7 @@ public class MorphosemanticRelationTest {
 
     System.err.println("rawSearch");
     final String path = "dict/" + WordNet.PlainTextResource.MORPHOSEMANTIC_RELATIONS.getFileName();
-    final BufferedReader lines = new BufferedReader(new InputStreamReader(getClass().getClassLoader().getResource(path).openStream()));
+    final BufferedReader lines = new BufferedReader(new InputStreamReader(DataResources.find(path).openStream()));
     String line;
     while ((line = lines.readLine()) != null) {
       final String[] parts = line.split(" ");
@@ -154,7 +154,7 @@ public class MorphosemanticRelationTest {
   public void translateSenseKeys() throws Exception {
     System.err.println("translateSenseKeys");
     final String path = "dict/" + WordNet.PlainTextResource.MORPHOSEMANTIC_RELATIONS.getFileName();
-    final BufferedReader lines = new BufferedReader(new InputStreamReader(getClass().getClassLoader().getResource(path).openStream()));
+    final BufferedReader lines = new BufferedReader(new InputStreamReader(DataResources.find(path).openStream()));
     String line;
     while ((line = lines.readLine()) != null) {
       // 100021265 nutrient%1:03:00:: uses 201204191 nutrify%2:34:00::
