@@ -58,7 +58,7 @@ import org.yawni.wordnet.WordSense.AdjPosition;
 
 /**
  * An implementation of {@code WordNetInterface} that retrieves objects from the text files in the WordNet distribution
- * directory (typically <tt><em>$WNHOME</em>/dict/</tt>), or from a properly organized jar file containing it;
+ * directory (typically <code><em>$WNHOME</em>/dict/</code>), or from a properly organized jar file containing it;
  * typical users will use {@link WordNet#getInstance()} to get the canonical instance of this
  * class.
  *
@@ -684,7 +684,7 @@ public final class WordNet implements WordNetInterface {
 
   /**
    * <em>looks up</em> word in the appropriate <em>exc</em>eptions file for the given {@code pos}.
-   * The exception list files, <tt>pos</tt>.<em>exc</em> , are used to help the morphological
+   * The exception list files, {@code pos}.<em>exc</em> , are used to help the morphological
    * processor find base forms from irregular inflections.
    * <strong>NOTE: The first entry is the exceptional word itself (e.g., for "geese", it's "geese")</strong>.
    * Port of {@code morph.c exc_lookup()}

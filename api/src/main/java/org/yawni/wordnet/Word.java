@@ -154,8 +154,8 @@ public final class Word implements Comparable<Word>, Iterable<WordSense> {
 
   /**
    * Returns this {@code Word}'s <em>lowercased</em> lemma.  Its 'lemma' is its orthographic
-   * representation, for example "<tt>dog</tt>" or "<tt>get up</tt>"
-   * or "<tt>u.s.a.</tt>".
+   * representation, for example "{@code dog}" or "{@code get up}"
+   * or "{@code u.s.a.}".
    *
    * <p> Note that different senses of this word may have different lemmas - this
    * is the canonical one (e.g., "cd" for "Cd", "CD", "cd").

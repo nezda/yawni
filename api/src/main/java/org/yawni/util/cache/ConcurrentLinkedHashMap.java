@@ -579,7 +579,7 @@ public final class ConcurrentLinkedHashMap<K, V> extends AbstractMap<K, V> imple
     }
 
     /**
-     * Only ensures that the values are equal, as the key may be <tt>null</tt> for look-ups.
+     * Only ensures that the values are equal, as the key may be {@code null} for look-ups.
      */
     @Override
     public boolean equals(Object obj) {

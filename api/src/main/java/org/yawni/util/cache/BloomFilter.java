@@ -117,8 +117,8 @@ public final class BloomFilter<E> extends AbstractSet<E> implements Serializable
   }
 
   /**
-   * Calculates the <tt>false positive probability</tt> of the {@link #contains(Object)}
-   * method returning <tt>true</tt> for an object that had not been inserted into the
+   * Calculates the {@code false positive probability} of the {@link #contains(Object)}
+   * method returning {@code true} for an object that had not been inserted into the
    * Bloom filter.
    *
    * @param hashes   The number of hashing algorithms applied to an element.
@@ -157,8 +157,8 @@ public final class BloomFilter<E> extends AbstractSet<E> implements Serializable
   }
 
   /**
-   * Returns the <tt>false positive probability</tt> of the {@link #contains(Object)}
-   * method returning <tt>true</tt> for an object that had not been inserted into the
+   * Returns the {@code false positive probability} of the {@link #contains(Object)}
+   * method returning {@code true} for an object that had not been inserted into the
    * Bloom filter.
    *
    * @return The false positive probability for membership queries.
