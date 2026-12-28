@@ -1107,6 +1107,8 @@ public abstract class LightImmutableList<E> implements List<E>, RandomAccess {
       }
       return newArray;
     }
+    // an incompatible element type surfaces as ArrayStoreException, per the List.toArray contract
+    @SuppressWarnings("unchecked")
     @Override
     public <T> T[] toArray(T[] other) {
       if (other.length < size()) {
