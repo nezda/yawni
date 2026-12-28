@@ -24,6 +24,10 @@
   <version>2.0.0-SNAPSHOT</version>
   <name>Yawni</name>
   <packaging>pom</packaging>
+  <properties>
+    <!-- aggregator only; nothing depends on it and it has no distributionManagement -->
+    <maven.deploy.skip>true</maven.deploy.skip>
+  </properties>
   <scm>
     <connection>scm:git:https://github.com/nezda/yawni.git</connection>
     <developerConnection>scm:git:git@github.com:nezda/yawni.git</developerConnection>
